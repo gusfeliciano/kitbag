@@ -1,8 +1,8 @@
 {
-  "name": "tavo",
-  "version": "0.4.0",
-  "description": "Tavo Stack: a project memory bank for Claude Code, with workflows to read and update it, plan, review, write and ship.",
+  "name": "kitbag",
+  "version": "0.5.0",
+  "description": "Kitbag: a project memory bank for Claude Code, with workflows to read and update it, plan, review, write and ship.",
   "author": { "name": "Gus Feliciano" },
   "license": "MIT",
-  "repository": "https://github.com/gusfeliciano/tavostack"
+  "repository": "https://github.com/gusfeliciano/kitbag"
 }

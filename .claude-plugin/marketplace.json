@@ -1,10 +1,10 @@
 {
-  "name": "tavostack",
-  "description": "Tavo Stack: a project memory bank for Claude Code, with the workflows that read and update it.",
+  "name": "kitbag",
+  "description": "Kitbag: a project memory bank for Claude Code, with the workflows that read and update it.",
   "owner": { "name": "Gus Feliciano" },
   "plugins": [
     {
-      "name": "tavo",
+      "name": "kitbag",
       "source": "./",
       "description": "A project memory bank for Claude Code, with the workflows that read and update it."
     }

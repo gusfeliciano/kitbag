@@ -44,7 +44,7 @@ Refresh every file in `memory-bank/`. Focus especially on `activeContext.md`, `p
 
 ## Available workflows
 
-Tavo Stack's workflows. Copied into this project they are called as `/name`; loaded from the Tavo Stack plugin they are `/tavo:name`:
+Kitbag's workflows. Copied into this project they are called as `/name`; loaded from the Kitbag plugin they are `/kitbag:name`:
 
 - `start` — read the bank, show a status dashboard and what is waiting on you, ask where to pick up (`start quick` for a short summary, `start setup` for guided setup)
 - `update-memory` — refresh the memory bank from this session's work, with diffs shown first

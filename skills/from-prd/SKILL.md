@@ -15,7 +15,7 @@ This sits between `discover` and `init-memory`:
 
 **Setup context:** if setup already ran in this session (start's setup mode), treat its answers as given (PRD path, stage, users, constraints) and ask only about what is still missing. The proposal and approval steps below are unchanged.
 
-**Stage:** check for meaningful product code, not counting Tavo Stack's own files (the workflows under `.claude/skills/` and the blank bank files). If there is some, this is the code-plus-spec case: stop and recommend `init-memory` naming this PRD. It inspects the implementation first and keeps the PRD as planned intent.
+**Stage:** check for meaningful product code, not counting Kitbag's own files (the workflows under `.claude/skills/` and the blank bank files). If there is some, this is the code-plus-spec case: stop and recommend `init-memory` naming this PRD. It inspects the implementation first and keeps the PRD as planned intent.
 
 ## Workflow
 

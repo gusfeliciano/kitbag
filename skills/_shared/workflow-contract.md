@@ -1,6 +1,6 @@
 # Workflow Contract
 
-Tavo Stack workflows should be small, explicit, and portable across agents. Use this
+Kitbag workflows should be small, explicit, and portable across agents. Use this
 contract when adding or revising a workflow.
 
 ## Required sections

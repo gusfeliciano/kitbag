@@ -1,6 +1,6 @@
 # Cross-Agent Review
 
-Tavo Stack supports optional second opinions between Claude Code and Codex through
+Kitbag supports optional second opinions between Claude Code and Codex through
 their CLIs. This is intentionally a thin workflow, not a full orchestrator.
 
 ## Policy
@@ -270,7 +270,7 @@ codex review --commit <sha>  # a single commit
   `git diff --staged` instead.
 - Preflight with `codex review --help`, the same way `codex exec` is
   preflighted.
-- Tavo Stack's own `review` and `security-check` workflows keep the
+- Kitbag's own `review` and `security-check` workflows keep the
   prompt-file form — they need a custom checklist, a blind independent
   pass, and their own output contract. `codex review` is the direct path
   for ad-hoc diff reviews outside those workflows.
@@ -339,4 +339,4 @@ code diff gets a second-CLI review before commit.
 ```
 
 Where to put it: the project's `.rules` file, or its `AGENTS.md`. Adopting the
-preset does not change Tavo Stack's shipped default.
+preset does not change Kitbag's shipped default.

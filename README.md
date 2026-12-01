@@ -1,8 +1,8 @@
-# Tavo Stack
+# Kitbag
 
 A project memory bank for Claude Code, with the workflows that read and update it.
 
-An agent's memory resets between sessions. Tavo Stack keeps what matters in a small set of Markdown files in your repository, and gives Claude Code workflows to open a session from them and to update them, with diffs shown first, when the work is done.
+An agent's memory resets between sessions. Kitbag keeps what matters in a small set of Markdown files in your repository, and gives Claude Code workflows to open a session from them and to update them, with diffs shown first, when the work is done.
 
 ## What you get
 
@@ -62,26 +62,26 @@ The same files work both ways. Pick one per project.
 | Install | Once per machine | Once per project |
 | Updates | One update reaches every project | Per project, by running setup again |
 | Works from a plain clone, with nothing installed | No | Yes |
-| What you type | `/tavo:start` | `/start` |
+| What you type | `/kitbag:start` | `/start` |
 
 ### As a plugin
 
 In Claude Code:
 
 ```text
-/plugin install tavo --marketplace gusfeliciano/tavostack
+/plugin install kitbag --marketplace gusfeliciano/kitbag
 ```
 
-The plugin brings the workflows only. In a project with no memory bank yet, run `/tavo:start`: it lists the blank files it would create (the bank, `.rules` and `AGENTS.md`) and waits for your yes.
+The plugin brings the workflows only. In a project with no memory bank yet, run `/kitbag:start`: it lists the blank files it would create (the bank, `.rules` and `AGENTS.md`) and waits for your yes.
 
 ### Copied into a project, no plugin
 
 Open the project in Claude Code and paste this:
 
 ```text
-Set up Tavo Stack in this project by copying its files in. Do not install a plugin.
+Set up Kitbag in this project by copying its files in. Do not install a plugin.
 
-Source: https://github.com/gusfeliciano/tavostack
+Source: https://github.com/gusfeliciano/kitbag
 
 If the source is a URL, clone it fresh into a temporary folder outside this project. If it is a folder, use it as it is and change nothing in it. Read SETUP.md in the source and follow it exactly. This project is the target.
 

@@ -1,6 +1,6 @@
-# Set up Tavo Stack in a project without the plugin
+# Set up Kitbag in a project without the plugin
 
-These steps copy Tavo Stack's files into one project. They are written for an agent (Claude Code) working in that project, with this folder available as the **source**. The project is the **target**. Nothing here installs a plugin, runs a script from the source, commits, or pushes.
+These steps copy Kitbag's files into one project. They are written for an agent (Claude Code) working in that project, with this folder available as the **source**. The project is the **target**. Nothing here installs a plugin, runs a script from the source, commits, or pushes.
 
 Codex is not covered yet: the copied workflows are tested in Claude Code only.
 

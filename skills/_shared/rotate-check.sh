@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tavo Stack retention helper — READ-ONLY.
+# Kitbag retention helper — READ-ONLY.
 #
 # Measures one bank file against its retention target and reports which
 # historical entries would rotate to the archive to meet it. It never writes:
