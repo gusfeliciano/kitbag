@@ -1,6 +1,6 @@
 {
   "name": "kitbag",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Kitbag: a project memory bank for Claude Code, with workflows to read and update it, plan, review, write and ship.",
   "author": { "name": "Gus Feliciano" },
   "license": "MIT",

@@ -1,9 +1,9 @@
 ---
-name: ship
-description: "Run a pre-merge ship readiness checklist. Use when the user asks whether a branch/change is ready to merge, ship, release, or needs final checks."
+name: preflight
+description: "Run a pre-merge readiness checklist. Use when the user asks whether a branch/change is ready to merge, ship, release, or needs final checks."
 ---
 
-# Ship
+# Preflight
 
 You're being asked whether the current branch or change is ready to merge. Run through the checklist and produce a clear ship/don't-ship recommendation.
 
@@ -23,7 +23,7 @@ You're being asked whether the current branch or change is ready to merge. Run t
 ## Output
 
 ```text
-SHIP READINESS: [READY / NOT READY / READY WITH CAVEATS]
+PREFLIGHT: [READY / NOT READY / READY WITH CAVEATS]
 
 CHECKLIST:
 [✓ or ✗] 1. Tests pass — [detail]

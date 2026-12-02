@@ -92,7 +92,7 @@ Everything else is plain Markdown.
 |---|---|---|
 | Planning and review | `breakdown` | Breaks a task into steps before any editing. |
 | | `review` | Reviews the current branch or diff. |
-| | `ship` | Runs a pre-merge readiness checklist and asks for proof the change works. |
+| | `preflight` | Runs a pre-merge readiness checklist and asks for proof the change works. |
 | | `security-check` | A light security pass on the current change. |
 | | `ask-codex` | Asks the Codex command-line tool for a second opinion. |
 | Writing | `polish` | Rewrites prose so a reader gets the facts faster. Proposes; never writes. |
