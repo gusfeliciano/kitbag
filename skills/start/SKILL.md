@@ -34,6 +34,22 @@ Do these in order, before anything else:
 4. Run `git log --oneline -10` to see recent activity.
 5. Run `git status` to see uncommitted changes.
 
+**Find the bank first.** Before reading, check that `memory-bank/` is in the current folder. If it is not, look in two places before treating this as a new project:
+
+- **Above:** if the current folder is inside a Git repository whose top folder has a `memory-bank/` (`git rev-parse --show-toplevel`), that is the bank. Say which folder it is in, and read it and that folder's `.rules` from there.
+- **Below:** look one and two levels down for folders that hold a `memory-bank/`. Skip hidden folders, dependency folders such as `node_modules`, build output and Git worktrees. If you find any, this folder holds several projects. Do not read any of them yet, and do not offer setup here. Produce this and wait:
+
+```text
+SEVERAL PROJECTS HERE:
+- [folder] — [one line from its projectbrief.md, or "bank is blank"]
+- [folder] — ...
+No memory bank in this folder itself.
+```
+
+End with: **"Which project is this session for?"** When the user names one, treat that folder as the project for the rest of the session: read its bank and its `.rules`, run the Git commands inside it, and say that opening the session in that folder next time skips this question. Never merge banks, and never create a bank in the parent folder unless the user asks for one in so many words.
+
+If neither place has a bank, carry on: the rule below routes to setup.
+
 If any memory bank file is empty, missing, or still only template placeholders, surface it as `BLANK` or `UNINITIALIZED`. If the mode is `setup`, or the memory bank is missing or no core file has real content, use **Setup mode** instead of Step 2. Otherwise, when some files are blank (a partial bank), continue with Step 2 and offer to fill them: on yes, choose the seed workflow as Setup mode does; it proposes only the blank files and keeps the others exactly as they are.
 
 ---
