@@ -92,6 +92,7 @@ Everything else is plain Markdown.
 |---|---|---|
 | Planning and review | `breakdown` | Breaks a task into steps before any editing. |
 | | `review` | Reviews the current branch or diff. |
+| | `review-gate` | Runs a required review by another model in two rounds at most, counted in a file, and says what happens when they run out. |
 | | `preflight` | Runs a pre-merge readiness checklist and asks for proof the change works. |
 | | `security-check` | A light security pass on the current change. |
 | | `ask-codex` | Asks the Codex command-line tool for a second opinion. |

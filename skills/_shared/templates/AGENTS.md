@@ -56,6 +56,7 @@ Optional workflows, present only if they were set up in this project or the plug
 
 - `breakdown` — break a task into steps before starting
 - `review` — review the current branch or diff
+- `review-gate` — run a required review by another model in two rounds at most, and stop
 - `preflight` — pre-merge readiness checklist
 - `security-check` — a light security pass on the current change
 - `ask-codex` — ask the Codex CLI for a second opinion

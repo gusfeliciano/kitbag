@@ -26,7 +26,7 @@ If any folder on the way to a target path is a symbolic link, or any target path
 
 | Group | Workflows | Needs |
 |---|---|---|
-| Planning and review | `breakdown`, `review`, `preflight`, `security-check`, `ask-codex` | `ask-codex` needs the Codex command-line tool |
+| Planning and review | `breakdown`, `review`, `review-gate`, `preflight`, `security-check`, `ask-codex` | `ask-codex` needs the Codex command-line tool |
 | Writing | `polish` | nothing |
 | Verification | `verify-map` | an initialized memory bank |
 | Pull requests | `file-pr`, `babysit-pr`, `modernize-pr`, `pr-comment` | the GitHub command-line tool `gh`; `babysit-pr` also needs `python3` |
@@ -79,7 +79,7 @@ If every path is **SAME** or **KEEP**, say there is nothing to create and stop.
 
 ## Step 5. Create only what was approved
 
-- Copy each **CREATE** path. Create parent folders as needed. Keep `rotate-check.sh`, `babysit-pr/scripts/pr-wait` and `diagnose/scripts/hitl-loop.template.sh` executable, and do not edit `pr-wait`.
+- Copy each **CREATE** path. Create parent folders as needed. Keep `rotate-check.sh`, `review-gate/scripts/review-ledger`, `babysit-pr/scripts/pr-wait` and `diagnose/scripts/hitl-loop.template.sh` executable, and do not edit `pr-wait`.
 - Touch nothing else. Do not edit `.gitignore`, Git settings, or any existing file, unless the user approved the one-line `CLAUDE.md` change in Step 3.
 - Do not commit or push.
 

@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# Kitbag review ledger: counts review rounds for one change and says when to stop.
+#
+# The count lives in a file, so it survives a new reviewer run, a compacted
+# session, an edited file and a commit. It is kept under the Git directory:
+# nothing is tracked and nothing shows in `git status`.
+#
+# Usage: review-ledger [--change ID] <command> [arguments]
+#
+#   status                      Where the change stands. Changes nothing.
+#   start                       Begin the next round. Refused when the budget is spent,
+#                               the last round was not ended, or the gate has passed.
+#   finding ID SEV STATE TEXT   Record or update one finding.
+#                               SEV: high | medium | low
+#                               STATE: open | fixed | disputed | declined
+#   end                         End the round and print what happens next.
+#   extend [--user-said TEXT]   Raise the budget by one round. Going from 2 to 3 needs no
+#                               text (a HIGH security, auth or data-loss finding). Above 3
+#                               needs the user's own words.
+#   close                       The change is committed or dropped: put the ledger away.
+#   path                        Print the ledger file's path.
+#
+# --change names the change. Without it the change is the current branch, so
+# fixes and new commits on that branch stay in the same budget. For a plan
+# review, pass --change plan:<path>.
+#
+# Exit codes: 0 done, 2 usage error, 3 refused (the message says why).
+set -euo pipefail
+export LC_ALL=C
+
+BUDGET_DEFAULT=2
+BUDGET_AUTO_MAX=3
+tab="$(printf '\t')"
+
+usage() { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+refuse() { printf 'REFUSED: %s\n' "$1" >&2; exit 3; }
+
+change=""
+if [ "${1:-}" = "--change" ]; then [ $# -ge 2 ] || usage; change="$2"; shift 2; fi
+cmd="${1:-}"; [ -n "$cmd" ] || usage; shift
+
+if gitdir="$(git rev-parse --absolute-git-dir 2>/dev/null)"; then
+  dir="$gitdir/review-ledger"
+  if [ -z "$change" ]; then
+    change="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+    [ -n "$change" ] || refuse "no branch is checked out; name the change with --change ID"
+  fi
+else
+  [ -n "$change" ] || refuse "not a Git repository; name the change with --change ID"
+  dir="${XDG_STATE_HOME:-$HOME/.local/state}/kitbag-review/$(pwd -P | cksum | cut -d' ' -f1)"
+fi
+case "$change" in *"$tab"*|*"
+"*) refuse "the change id holds a tab or a line break" ;; esac
+key="$(printf '%s' "$change" | tr -c 'A-Za-z0-9._-' '_')"
+ledger="$dir/$key.tsv"
+
+now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+init() {
+  [ -f "$ledger" ] && return 0
+  mkdir -p "$dir"
+  printf 'meta\tchange\t%s\nmeta\tbudget\t%s\n' "$change" "$BUDGET_DEFAULT" >"$ledger"
+}
+budget() { awk -F'\t' '$1=="meta" && $2=="budget" {b=$3} END {print b+0}' "$ledger"; }
+rounds() { awk -F'\t' '$1=="round" && $3=="start" {n++} END {print n+0}' "$ledger"; }
+ended() { awk -F'\t' '$1=="round" && $3=="end" {n++} END {print n+0}' "$ledger"; }
+# The last line recorded for an id is its current state.
+findings() { awk -F'\t' '$1=="finding" {row[$2]=$0; if (!($2 in seen)) {seen[$2]=1; order[++n]=$2}} END {for (i=1;i<=n;i++) print row[order[i]]}' "$ledger"; }
+# Findings that still block: high or medium, open or disputed.
+blocking() { findings | awk -F'\t' '($3=="high"||$3=="medium") && ($4=="open"||$4=="disputed") {n++} END {print n+0}'; }
+# Blocking count recorded when round $1 ended.
+open_at_end() { awk -F'\t' -v r="$1" '$1=="round" && $2==r && $3=="end" {print $5}' "$ledger" | tail -1; }
+
+show() {
+  local r e b o
+  r="$(rounds)"; e="$(ended)"; b="$(budget)"; o="$(blocking)"
+  printf 'CHANGE: %s\nROUNDS: %s of %s' "$change" "$r" "$b"
+  if [ "$r" -gt "$e" ]; then printf ' (round %s is running)' "$r"; fi
+  printf '\nBLOCKING (high or medium, open or disputed): %s\n' "$o"
+  findings | awk -F'\t' '{printf "  %s [%s] %s: %s\n", $2, $3, $4, $6}'
+  if [ "$r" -eq 0 ]; then printf 'GATE: not reviewed yet. Next: start\n'
+  elif [ "$r" -gt "$e" ]; then printf 'GATE: round %s is running. Record its findings, then: end\n' "$r"
+  elif [ "$o" -eq 0 ] && [ "$(open_at_end "$r")" -eq 0 ]; then printf 'GATE: passed. Commit, list the declined findings as follow-ups, then: close\n'
+  elif [ "$o" -eq 0 ] && [ "$r" -lt "$b" ]; then printf 'GATE: fixes recorded, not yet seen by the reviewer. If a fix changed behavior: start (one confirm round). If the fixes touched only comments, docs or formatting: commit, then: close\n'
+  elif [ "$o" -eq 0 ]; then printf 'GATE: passed, with fixes made after the last round that no reviewer saw. Say so where you report the review. Commit, then: close\n'
+  elif [ "$r" -lt "$b" ] && converging "$r"; then printf 'GATE: open. Fix what you verified, run the checks, then: start\n'
+  else printf 'GATE: no rounds left. Fix what you verified and prove it with the checks. Anything still blocking goes to the user.\n'
+  fi
+}
+# Round 1 always counts as converging. A later round must end with fewer blocking findings than the one before.
+converging() {
+  local r="$1" a p
+  [ "$r" -le 1 ] && return 0
+  a="$(open_at_end "$r")"; p="$(open_at_end "$((r - 1))")"
+  [ "${a:-0}" -lt "${p:-0}" ]
+}
+
+case "$cmd" in
+  path) printf '%s\n' "$ledger" ;;
+  status)
+    if [ ! -f "$ledger" ]; then printf 'CHANGE: %s\nROUNDS: 0 of %s\nGATE: not reviewed yet. Next: start\n' "$change" "$BUDGET_DEFAULT"; exit 0; fi
+    show ;;
+  start)
+    init
+    r="$(rounds)"; e="$(ended)"; b="$(budget)"
+    [ "$r" -eq "$e" ] || refuse "round $r was started and not ended; record its findings and run: end"
+    if [ "$r" -gt 0 ] && [ "$(open_at_end "$r")" -eq 0 ]; then refuse "the gate has passed for this change; a fix or a new commit does not reopen it. For new work, run: close"; fi
+    [ "$r" -lt "$b" ] || refuse "the budget of $b rounds is spent for '$change'. No more reviews: fix what you verified, prove it with the checks, and take anything still blocking to the user"
+    converging "$r" || refuse "round $r ended with as many blocking findings as round $((r - 1)), so another round will not settle it. Take the open findings to the user"
+    printf 'round\t%s\tstart\t%s\t\n' "$((r + 1))" "$(now)" >>"$ledger"
+    if [ "$r" -eq 0 ]; then printf 'ROUND 1 of %s: full review of the change.\n' "$b"
+    else printf 'ROUND %s of %s: only the lines changed since round %s, and the findings still open. No new findings anywhere else.\n' "$((r + 1))" "$b" "$r"; fi ;;
+  finding)
+    [ $# -ge 4 ] || usage
+    id="$1"; sev="$2"; state="$3"; shift 3; text="$(printf '%s' "$*" | tr '\t\n' '  ')"
+    case "$id" in ""|*[!A-Za-z0-9._-]*) refuse "finding id: letters, digits, dot, dash and underscore only (F1, F2, ...)" ;; esac
+    case "$sev" in high|medium|low) ;; *) refuse "severity is high, medium or low" ;; esac
+    case "$state" in open|fixed|disputed|declined) ;; *) refuse "state is open, fixed, disputed or declined" ;; esac
+    [ -f "$ledger" ] && [ "$(rounds)" -gt 0 ] || refuse "no round has started; run: start"
+    printf 'finding\t%s\t%s\t%s\t%s\t%s\n' "$id" "$sev" "$state" "$(rounds)" "$text" >>"$ledger"
+    printf '%s [%s] %s\n' "$id" "$sev" "$state" ;;
+  end)
+    [ -f "$ledger" ] || refuse "no round has started; run: start"
+    r="$(rounds)"; e="$(ended)"; b="$(budget)"
+    [ "$r" -gt "$e" ] || refuse "no round is running"
+    o="$(blocking)"
+    printf 'round\t%s\tend\t%s\t%s\n' "$r" "$(now)" "$o" >>"$ledger"
+    if [ "$o" -eq 0 ]; then
+      printf 'RESULT: pass. Nothing blocking after round %s. Commit, list the declined findings as follow-ups, then: close\n' "$r"
+    elif [ "$r" -lt "$b" ] && converging "$r"; then
+      printf 'RESULT: continue. %s blocking. Fix what you verified, run the checks, mark each one, then start round %s (changed lines and open findings only).\n' "$o" "$((r + 1))"
+    elif [ "$r" -lt "$b" ]; then
+      printf 'RESULT: final, not converging. %s blocking, no fewer than after round %s. No more rounds: take the open findings to the user.\n' "$o" "$((r - 1))"
+    else
+      printf 'RESULT: final. %s blocking and the budget of %s rounds is spent. No more rounds: fix what you verified, prove it with the checks, mark each one fixed. Anything still open or disputed goes to the user.\n' "$o" "$b"
+    fi ;;
+  extend)
+    [ -f "$ledger" ] || refuse "no round has started; run: start"
+    b="$(budget)"; said=""
+    if [ "${1:-}" = "--user-said" ]; then [ $# -ge 2 ] || usage; said="$(printf '%s' "$2" | tr '\t\n' '  ')"; fi
+    if [ "$b" -ge "$BUDGET_AUTO_MAX" ] && [ -z "$said" ]; then
+      refuse "the budget is already $b rounds; more needs the user's own words: extend --user-said \"<what they said>\""
+    fi
+    printf 'meta\tbudget\t%s\t%s\t%s\n' "$((b + 1))" "$(now)" "$said" >>"$ledger"
+    printf 'BUDGET: %s rounds\n' "$((b + 1))" ;;
+  close)
+    [ -f "$ledger" ] || { printf 'Nothing to close for %s.\n' "$change"; exit 0; }
+    mkdir -p "$dir/closed"
+    done_as="$dir/closed/$key-$(date -u +%Y%m%dT%H%M%SZ).tsv"
+    mv "$ledger" "$done_as"
+    printf 'Closed. The next review of %s starts a new budget. Record: %s\n' "$change" "$done_as" ;;
+  -h|--help|help) usage ;;
+  *) usage ;;
+esac

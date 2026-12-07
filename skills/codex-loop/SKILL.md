@@ -30,6 +30,9 @@ Use it when the user says "codex loop", "review loop" or "sol loop", or asks
 to review a change with Codex in a loop until both agree. `full-send` and
 `full-stop` also use it for their review step.
 
+When the project's rules require a review before commit, this loop's result is
+that review: `review-gate` adds no rounds after it.
+
 Do not use it for a single second opinion on a plan or a decision
 (`${CLAUDE_SKILL_DIR}/../ask-codex/SKILL.md`), or for a one-pass code review
 (`${CLAUDE_SKILL_DIR}/../review/SKILL.md`). It is written for Claude Code,
