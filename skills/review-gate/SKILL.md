@@ -136,8 +136,11 @@ it down as a follow-up with `declined`. Run `end`.
 
 A third round exists for one case: a high security, auth or data-loss finding
 is still open with evidence after round 2. Run `extend`, then one more round on
-that finding alone. Anything beyond three rounds needs the user's own words,
-passed with `extend --user-said`.
+that finding alone. This is the one exception to the not-converging stop: the
+round runs even when round 2 ended with as many open findings as round 1. The
+script refuses `extend` when no high finding is open or disputed. Any other
+extra round, and anything beyond three, needs the user's own words, passed with
+`extend --user-said`.
 
 ### 5. Stop
 

@@ -15,8 +15,10 @@
 #                               STATE: open | fixed | disputed | declined
 #   end                         End the round and print what happens next.
 #   extend [--user-said TEXT]   Raise the budget by one round. Going from 2 to 3 needs no
-#                               text (a HIGH security, auth or data-loss finding). Above 3
-#                               needs the user's own words.
+#                               text when a HIGH finding is still open or disputed (security,
+#                               auth or data loss). Anything else needs the user's own words.
+#                               An extend made after a round ended also lifts the
+#                               not-converging stop for the next round.
 #   close                       The change is committed or dropped: put the ledger away.
 #   path                        Print the ledger file's path.
 #
@@ -32,7 +34,7 @@ BUDGET_DEFAULT=2
 BUDGET_AUTO_MAX=3
 tab="$(printf '\t')"
 
-usage() { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 refuse() { printf 'REFUSED: %s\n' "$1" >&2; exit 3; }
 
 change=""
@@ -82,7 +84,7 @@ show() {
   elif [ "$o" -eq 0 ] && [ "$(open_at_end "$r")" -eq 0 ]; then printf 'GATE: passed. Commit, list the declined findings as follow-ups, then: close\n'
   elif [ "$o" -eq 0 ] && [ "$r" -lt "$b" ]; then printf 'GATE: fixes recorded, not yet seen by the reviewer. If a fix changed behavior: start (one confirm round). If the fixes touched only comments, docs or formatting: commit, then: close\n'
   elif [ "$o" -eq 0 ]; then printf 'GATE: passed, with fixes made after the last round that no reviewer saw. Say so where you report the review. Commit, then: close\n'
-  elif [ "$r" -lt "$b" ] && converging "$r"; then printf 'GATE: open. Fix what you verified, run the checks, then: start\n'
+  elif [ "$r" -lt "$b" ] && may_continue "$r"; then printf 'GATE: open. Fix what you verified, run the checks, then: start\n'
   else printf 'GATE: no rounds left. Fix what you verified and prove it with the checks. Anything still blocking goes to the user.\n'
   fi
 }
@@ -93,6 +95,10 @@ converging() {
   a="$(open_at_end "$r")"; p="$(open_at_end "$((r - 1))")"
   [ "${a:-0}" -lt "${p:-0}" ]
 }
+# True when the budget was raised after the last round ended.
+extended() { awk -F'\t' '$1=="round" {x=0} $1=="meta" && $2=="budget" && NF>=4 {x=1} END {exit !x}' "$ledger"; }
+may_continue() { converging "$1" || extended; }
+high_blocking() { findings | awk -F'\t' '$3=="high" && ($4=="open"||$4=="disputed") {n++} END {print n+0}'; }
 
 case "$cmd" in
   path) printf '%s\n' "$ledger" ;;
@@ -105,7 +111,7 @@ case "$cmd" in
     [ "$r" -eq "$e" ] || refuse "round $r was started and not ended; record its findings and run: end"
     if [ "$r" -gt 0 ] && [ "$(open_at_end "$r")" -eq 0 ]; then refuse "the gate has passed for this change; a fix or a new commit does not reopen it. For new work, run: close"; fi
     [ "$r" -lt "$b" ] || refuse "the budget of $b rounds is spent for '$change'. No more reviews: fix what you verified, prove it with the checks, and take anything still blocking to the user"
-    converging "$r" || refuse "round $r ended with as many blocking findings as round $((r - 1)), so another round will not settle it. Take the open findings to the user"
+    may_continue "$r" || refuse "round $r ended with as many blocking findings as round $((r - 1)), so another round will not settle it. Take the open findings to the user"
     printf 'round\t%s\tstart\t%s\t\n' "$((r + 1))" "$(now)" >>"$ledger"
     if [ "$r" -eq 0 ]; then printf 'ROUND 1 of %s: full review of the change.\n' "$b"
     else printf 'ROUND %s of %s: only the lines changed since round %s, and the findings still open. No new findings anywhere else.\n' "$((r + 1))" "$b" "$r"; fi ;;
@@ -137,8 +143,10 @@ case "$cmd" in
     [ -f "$ledger" ] || refuse "no round has started; run: start"
     b="$(budget)"; said=""
     if [ "${1:-}" = "--user-said" ]; then [ $# -ge 2 ] || usage; said="$(printf '%s' "$2" | tr '\t\n' '  ')"; fi
-    if [ "$b" -ge "$BUDGET_AUTO_MAX" ] && [ -z "$said" ]; then
-      refuse "the budget is already $b rounds; more needs the user's own words: extend --user-said \"<what they said>\""
+    if [ -z "$said" ]; then
+      [ "$b" -lt "$BUDGET_AUTO_MAX" ] || refuse "the budget is already $b rounds; more needs the user's own words: extend --user-said \"<what they said>\""
+      [ "$(rounds)" -ge "$b" ] && [ "$(rounds)" -eq "$(ended)" ] || refuse "round $b has not ended; a third round is decided after it"
+      [ "$(high_blocking)" -gt 0 ] || refuse "no high finding is open or disputed; a third round is only for a high security, auth or data-loss finding. Otherwise it needs the user's own words: extend --user-said \"<what they said>\""
     fi
     printf 'meta\tbudget\t%s\t%s\t%s\n' "$((b + 1))" "$(now)" "$said" >>"$ledger"
     printf 'BUDGET: %s rounds\n' "$((b + 1))" ;;

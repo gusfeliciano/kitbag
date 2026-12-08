@@ -335,6 +335,8 @@ another model a gate, and `review-gate` enforces them:
   follow-ups. They are not fixed now and never earn a round.
 - **Stop when it is not converging.** If a round ends with as many open HIGH
   and MEDIUM findings as the round before, the next round will not settle it.
+  The one exception is the third round above, and a round the user asks for in
+  their own words.
 - **When the rounds run out:** fix what was verified, prove it with the checks,
   and commit, saying which fixes no reviewer saw. A HIGH or MEDIUM finding that
   is still open or disputed goes to the user, with both sides. Never start
