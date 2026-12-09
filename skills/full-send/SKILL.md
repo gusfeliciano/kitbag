@@ -97,8 +97,8 @@ one appears.
    is a same-model review: call it that wherever you report it, and in the
    PR description write `Reviewed with a same-model loop: <N> rounds.
    Codex was not used.` Then run the rest of this task as `full-stop`
-   (`${CLAUDE_SKILL_DIR}/../full-stop/SKILL.md`): never merge on a
-   same-model review. If your harness cannot start a subagent, the review
+   (`${CLAUDE_SKILL_DIR}/../full-stop/SKILL.md`), ending with its report:
+   never merge on a same-model review. If your harness cannot start a subagent, the review
    did not happen: ask the user. Never skip the review.
 4. **File the PR.** Commit this task's changes first, following the
    repository's commit rules, and leave unrelated changes alone. Rebase onto
