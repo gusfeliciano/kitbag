@@ -45,7 +45,7 @@ These hold in every session, whatever workflow is running. The first line is thi
 - Mode: work. Never commit to or push the default branch. If you are on it, create a branch first.
 - Push only the branch this task is on.
 - Never force push, except where a workflow the user started allows it, and then only with `--force-with-lease` on this task's own branch.
-- Open a pull request only when the user asks for one.
+- Open a pull request only when the user asks for one; saying "full stop" or starting `full-send` is such a request.
 - Merge only when the user explicitly asks; starting `full-send` is such a request. Never use `--admin` or any other way past branch protection.
 - Post no comment, review or issue that nobody asked for, directly or through a workflow they started.
 - Never change repository settings, secrets, variables or releases, and never delete anything on GitHub: repositories, branches, tags, releases, issues or comments.

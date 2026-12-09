@@ -69,7 +69,7 @@ the purest self-grading moment in the framework.
 
 Which CLI am I running in? Use only the matching branch below; never call your own CLI.
 
-- **In Claude Code:** your model is Claude and the other model is Codex. It is available if `codex --version` succeeds and the repository's rules do not turn Codex off (Policy in `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`). The offer reads:
+- **In Claude Code:** your model is Claude and the other model is Codex. It is available if `codex --version` succeeds and no line in `.rules`, `AGENTS.md` or `CLAUDE.md` turns Codex off (Policy in `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`). Read those files before you launch it. The offer reads:
 
   > Want Codex to verify these updates against the actual repo? (~30–90s, read-only)
 

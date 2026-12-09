@@ -186,8 +186,8 @@ End with: **"Where do you want to pick up?"** Then wait.
 
 Stay read-only until the user approves. An initialized bank is kept exactly as it is.
 
-1. Orient: whether there is product code here (the memory bank, `.rules`, instruction files and anything under `.claude/` or `.agents/` do not count), a PRD or spec, which instruction files exist (`AGENTS.md`, `CLAUDE.md`), and the state of each bank file. When `gh` works and the project is on GitHub, also whether the repository is public and whether an organisation owns it (`gh repo view --json visibility,isInOrganization`); otherwise both are unknown.
-2. Ask only what you could not detect and the user has not already said: one short question per message, waiting for each answer, at most five in total. When `AGENTS.md` will be created, one of them is the GitHub mode: is this a **work** or a **personal** project? Work: agents never commit to or push the default branch. Personal: they do, when the user asks. Suggest work when an organisation owns the repository or that is unknown, and personal otherwise.
+1. Orient: whether there is product code here (the memory bank, `.rules`, instruction files and anything under `.claude/` or `.agents/` do not count), a PRD or spec, which instruction files exist (`AGENTS.md`, `CLAUDE.md`), and the state of each bank file. Also whether the project has a GitHub remote (`git remote -v`), and if it does, whether the repository is public and whether an organisation owns it (`gh repo view --json visibility,isInOrganization`); if `gh` is missing or that fails, both are unknown.
+2. Ask only what you could not detect and the user has not already said: one short question per message, waiting for each answer, at most five in total. When `AGENTS.md` will be created, one of them is the GitHub mode: is this a **work** or a **personal** project? Work: agents never commit to or push the default branch. Personal: they do, when the user asks. Suggest work when an organisation owns the repository or that is unknown, personal when a person owns it, and nothing when there is no GitHub remote.
 3. Produce:
 
 ```text
@@ -195,7 +195,7 @@ SETUP PLAN:
 - Bank: [missing / blank / partial / initialized]
 - Stage: [idea / spec, no code / code / code + spec] (evidence: [paths])
 - Instructions: [AGENTS.md and any Claude instruction files found]
-- Repository: [public / private / internal / unknown]; the bank is committed with the code, readable by anyone who can read the repository
+- Repository: [public / private / internal / not on GitHub yet / unknown]; the bank is committed with the code, readable by anyone who can read the repository
 - GitHub mode: [work / personal / not asked: AGENTS.md exists]
 - Blank files to create first: [none / the missing ones of memory-bank/*.md, .rules and AGENTS.md]
 NEXT: [discover | from-prd <path> | init-memory | init-memory naming the spec] / resume
@@ -204,7 +204,7 @@ NEXT: [discover | from-prd <path> | init-memory | init-memory naming the spec] /
 End with **"Continue with <next>?"** Then wait, unless the user has already told you to go ahead with this plan. Before you write anything:
 
 - If core bank files, `.rules` or `AGENTS.md` are missing, copy only the missing ones from `${CLAUDE_SKILL_DIR}/../_shared/templates/` (its `dot-rules` file becomes `.rules`) after approval and before seeding. In a new `AGENTS.md`, set the first line of the `## GitHub` section to the chosen mode, as the comment under it shows. Never write over an existing file, and never create or edit a `CLAUDE.md`.
-- If a bank is about to be created and the repository is public or its visibility is unknown, ask first: create it and keep internal details out of it; keep the bank and `.rules` out of Git on this machine (show the lines `memory-bank/` and `.rules` for Git's local exclude file, whose path `git rev-parse --git-path info/exclude` prints; do not write them, and say the bank is then shared with no one); or stop.
+- If a bank is about to be created and the repository is public, or it is on GitHub and its visibility is unknown, ask first: create it and keep internal details out of it; keep the bank and `.rules` out of Git on this machine (show the lines `memory-bank/` and `.rules` for Git's local exclude file, whose path `git rev-parse --git-path info/exclude` prints; do not write them, and say the bank is then shared with no one); or stop.
 - If `AGENTS.md` exists without a `## GitHub` section, show the template's section and suggest the user add it themselves.
 - If a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` exists, in the project or in a folder above it, say in the plan that Claude Code reads that file instead of `AGENTS.md`. For one inside the project, show the import line the user can add so Claude Code loads `AGENTS.md` every session: `@AGENTS.md` in a file at the project root, `@../AGENTS.md` in `.claude/CLAUDE.md`. It replaces the older line `Read AGENTS.md at the start of every session.` if that is there. For one above the project, an import would point at the wrong folder: suggest setting **Project instructions** to `claude-md-and-agents-md` in `/config` instead.
 

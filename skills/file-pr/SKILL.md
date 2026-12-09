@@ -157,7 +157,9 @@ no merge, no edits to other PRs.
    ```
 
    Leave `.rules` uncommitted, and say that other branches see the rule
-   once it is committed, for example with the next memory update.
+   once it is committed, for example with the next memory update. If the
+   project has no `.rules`, do not create one: use the answer for this PR
+   only, and say that `start setup` creates `.rules`.
 
    In a run nobody is watching (`full-send`, `full-stop`, `babysit-pr`),
    do not stop to ask: end with your harness's line, or with nothing if it
@@ -205,7 +207,10 @@ Stop and ask, before pushing or opening anything, when:
 - A PR for this branch is already open. Print its URL and stop.
 - The branch has no commits ahead of the base.
 - There are uncommitted changes. Ask whether they belong in this PR; do not
-  commit them yourself.
+  commit them yourself. The one exception: when the only uncommitted change
+  is the attribution lines in `.rules` that this workflow or `pr-comment`
+  recorded, carry on and leave them out of the PR, and say they are still
+  uncommitted.
 - The diff contains changes unrelated to the goal, or something that looks
   like a secret or private detail.
 - Pushing would need force, or the branch has no GitHub remote.

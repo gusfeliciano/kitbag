@@ -67,7 +67,8 @@ Follow the repository's rule for attributing agent comments. When it names
 another form, use that; when its answer is `nothing`, post the comment with
 no attribution. When there is no rule, ask the user once, with the same single question `file-pr`
 asks (`${CLAUDE_SKILL_DIR}/../file-pr/SKILL.md`, Workflow step 4), and record
-the answer in `.rules` the same way. In a run nobody is watching
+the answer in `.rules` the same way; with no `.rules`, use the answer for
+this comment only. In a run nobody is watching
 (`full-send`, `full-stop`, `babysit-pr`), do not stop to ask: use the callout
 below, and say in the report that the repository has no attribution rule.
 

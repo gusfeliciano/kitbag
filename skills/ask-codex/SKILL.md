@@ -11,7 +11,7 @@ This workflow shells out to the Codex CLI. It does not require MCP.
 
 ## Preconditions
 
-- `codex` should be installed and authenticated, and the repository's rules must not turn Codex off (Policy in `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`). If either fails, don't block — use the Fallback at the end.
+- `codex` should be installed and authenticated, and no line in `.rules`, `AGENTS.md` or `CLAUDE.md` may turn Codex off (Policy in `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`). Read those files before you call it. If either fails, don't block — use the Fallback at the end.
 - The user must approve any shell execution required by their environment.
 - Do not pass secrets, credentials, private production data, or sensitive customer data into the prompt.
 - Follow `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`.

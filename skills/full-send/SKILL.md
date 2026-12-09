@@ -42,9 +42,11 @@ Do not use it when the user wants the PR left for them to merge: that is
    branch.
 3. The repository's rules: `.rules`, `AGENTS.md`, `CLAUDE.md`,
    `CONTRIBUTING.md`, and the CI configuration, for the checks to run and
-   how to commit. If they say agents do not merge pull requests, do
-   everything up to the merge, then stop at `full-stop`'s gate and hand off
-   as `full-stop` does (`${CLAUDE_SKILL_DIR}/../full-stop/SKILL.md`).
+   how to commit. If they say agents do not merge pull requests, run
+   this task as `full-stop` from the start
+   (`${CLAUDE_SKILL_DIR}/../full-stop/SKILL.md`): it turns off auto-merge,
+   keeps the PR out of any merge queue, and never merges. If you are already
+   running as `full-stop`, carry on.
 4. The workflows this one runs, each before its step:
    `${CLAUDE_SKILL_DIR}/../codex-loop/SKILL.md`,
    `${CLAUDE_SKILL_DIR}/../file-pr/SKILL.md`, and
