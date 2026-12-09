@@ -11,7 +11,7 @@ their CLIs. This is intentionally a thin workflow, not a full orchestrator.
 - Default to one read-only review.
 - Don't pin the secondary CLI's model or effort flags, and don't hardcode model names in prompts or docs — inherit that CLI's own defaults so upgrades flow through without leaving stale claims behind.
 - Use a loop only when the user explicitly asks for debate, back-and-forth, or a loop.
-- Cap loops at 2 rounds by default.
+- Cap loops at 2 rounds by default. "Review budget" below has the full rule for reviews a project requires.
 - Cap at 3 rounds when the user explicitly asks, or without asking when a HIGH security, auth, data-loss or concurrency finding is still open with evidence after round 2 (see "Findings ledger"). Never more than 3.
 - The current agent owns synthesis and next steps.
 - Never ask the secondary CLI to call back into the primary CLI.
@@ -316,6 +316,43 @@ secondary-CLI touchpoint, follow these rules:
   lower the secondary CLI's reasoning effort to make reviews faster — that
   trades away the judgment the review exists to provide.
 
+## Review budget
+
+A required review ends. These numbers hold wherever a project makes review by
+another model a gate, and `review-gate` enforces them:
+
+- **One change, one budget.** The change is the work on a branch, or one plan
+  file. A fix for a finding, a fix for a failed check or CI run, a new commit
+  and a reworded plan all belong to the same change. None of them starts a new
+  review.
+- **Two rounds.** Round 1 reviews the whole change. Round 2 looks only at the
+  lines the fixes changed and at disputed findings, and may not raise a new
+  finding anywhere else. Fixes that touch only comments, docs or formatting
+  need no round 2.
+- **A third round for one case:** a HIGH security, auth or data-loss finding
+  still open with evidence after round 2. More than three needs the user's own
+  words.
+- **Only HIGH and MEDIUM are fixed** ("Severity" above), after the primary
+  agent has verified and re-graded them. LOW findings are written down as
+  follow-ups. They are not fixed now and never earn a round.
+- **Stop when it is not converging.** If a round ends with as many open HIGH
+  and MEDIUM findings as the round before, the next round will not settle it.
+  The one exception is the third round above, and a round the user asks for in
+  their own words.
+- **When the rounds run out:** fix what was verified, prove it with the checks,
+  and commit, saying which fixes no reviewer saw. A HIGH or MEDIUM finding that
+  is still open or disputed goes to the user, with both sides. Never start
+  another round, switch reviewers or open a new budget to get past this.
+- **The count lives in a file,** not in the session: a new reviewer run has no
+  memory, and a long session loses its own. `review-gate` keeps it under the
+  Git directory with its `review-ledger` script. An agent without the script
+  keeps the same record by hand in `<git dir>/review-ledger/<branch>.tsv`: one
+  line per round started and ended, one line per finding with its id, grade and
+  outcome, and it reads that file before asking for any review.
+
+`codex-loop` keeps its own budget (3 rounds, 5 for the cases it names). When it
+has run on a change, its result is the gate's result: no gate rounds follow it.
+
 ## Optional preset: mandatory review gate
 
 The shipped default stays "recommended for high-impact plans" — review is a
@@ -323,21 +360,31 @@ tool, not a tax. Teams that want a hard gate instead can adopt this policy as
 a working agreement for their agents (it is prose policy, not a git hook):
 
 ```text
-Cross-agent review is a mandatory gate: every plan and every non-trivial
-code diff gets a second-CLI review before commit.
-- Exemptions: typo/comment-only edits and memory-bank docs commits.
-- Every finding is folded in or explicitly disposed of before committing.
-  A fix for a failed check is still a diff, so it gets reviewed too — "it's
-  only a CI fix" is not an exemption.
-- Re-review converges like a loop: after two rounds on the same change,
-  stop and escalate the remaining disagreement to the user instead of
-  iterating.
-- If the secondary CLI is missing or errors, the gate does not silently
-  pass: do a labeled self-critique, ask the user for an explicit waiver,
-  and record the waiver in the commit body.
-- Plan reviews come before implementation; diff reviews come before
-  commit. The diff gate blocks the commit, not the work: launch the
-  review in the background and keep working while it runs.
+Review by another model is a mandatory gate, with a budget.
+- What is gated: every new plan and every change to code, before commit.
+  Exempt: typo and comment-only edits, and memory-bank updates.
+- One change, one budget of two review rounds. The change is the work on this
+  branch, or one plan file. Fixes for findings, fixes for failed checks or CI,
+  and new commits on the branch are the same change: the checks verify them,
+  and they never start a new review.
+- Round 1 reviews the whole change. Round 2 looks only at the lines the fixes
+  changed and may not raise findings anywhere else. A third round is allowed
+  only for a high security, auth or data-loss finding that is still open.
+- Fix only findings you verified in the code and that are high (the intended
+  case is wrong, or a security, auth or data-loss defect) or medium (a real bug
+  users will hit). Everything else is listed as a follow-up and not fixed now.
+- Before asking for any review, read the review ledger for this branch and
+  write the round down first. Use the review-gate workflow's review-ledger
+  script if the project has it; otherwise keep <git dir>/review-ledger/<branch>.tsv
+  by hand. If two rounds are recorded, do not ask for another.
+- When the rounds are spent: fix what you verified, prove it with the checks,
+  commit, and say which fixes no reviewer saw. If a high or medium finding is
+  still open or disputed, or a round ended with no fewer open findings than the
+  one before, stop and give the user the list with both sides.
+- Never start another round, switch reviewers or call it a new change to keep
+  going. Only the user extends the budget.
+- If the reviewer is missing or errors, the gate does not silently pass: say
+  so, do a labeled self-critique, and ask the user for a waiver.
 ```
 
 Where to put it: the project's `.rules` file, or its `AGENTS.md`. Adopting the
