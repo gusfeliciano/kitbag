@@ -48,7 +48,7 @@ These hold in every session, whatever workflow is running. The first line is thi
 - Open a pull request only when the user asks for one; saying "full stop" or starting `full-send` is such a request.
 - Merge only when the user explicitly asks; starting `full-send` is such a request. Never use `--admin` or any other way past branch protection.
 - Post no comment, review or issue that nobody asked for, directly or through a workflow they started.
-- Never change repository settings, secrets, variables or releases, and never delete anything on GitHub: repositories, branches, tags, releases, issues or comments.
+- Change repository settings, secrets, variables or releases, or delete anything on GitHub (branches, tags, releases, issues, comments), only when the user asks for that exact action. Never delete a repository.
 - When GitHub refuses something (branch protection, permissions, a rejected push), stop and ask. Do not retry it or find another way round. A rate-limit fallback that a workflow names is not a way round.
 
 <!-- Personal mode replaces the first line with:

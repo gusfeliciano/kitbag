@@ -118,7 +118,8 @@ a line that turns Codex off (Policy in
 If Codex is missing, not signed in, or blocked, or the repository's rules
 turn it off, stop and report it. Never
 substitute another reviewer, a subagent, or your own critique, and never
-describe the change as reviewed.
+describe the change as reviewed. The one exception belongs to `full-send`
+and `full-stop`: they run their own same-model loop in that case, and say so.
 
 Each round is a new Codex run with no memory of earlier rounds, so every
 brief must be complete without them. Do not put secrets, credentials, or

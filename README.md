@@ -74,7 +74,7 @@ Everything else is plain Markdown.
 
 - `memory-bank/`: seven Markdown files covering the brief, product context, architecture, tech setup, decisions, current focus and progress.
 - `.rules`: short project-specific lessons and preferences.
-- `AGENTS.md`: tells the agent to read the bank at the start of every session, and sets its rules for GitHub. In a **work** project it never commits to or pushes the default branch; in a **personal** one it does when you ask. Either way it never merges without being asked, force pushes outside a workflow you started, or changes repository settings.
+- `AGENTS.md`: tells the agent to read the bank at the start of every session, and sets its rules for GitHub. In a **work** project it never commits to or pushes the default branch; in a **personal** one it does when you ask. Either way it never merges without being asked or force pushes outside a workflow you started, and it changes repository settings or deletes a branch, tag or release only when you ask for exactly that.
 
 The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who can read the repository can read them. Setup warns you if the repository is public.
 
