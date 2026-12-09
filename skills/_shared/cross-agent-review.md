@@ -7,6 +7,7 @@ their CLIs. This is intentionally a thin workflow, not a full orchestrator.
 
 - Reach for a review on high-impact or hard-to-reverse plans (architecture, security/auth, data migrations, public API or schema, dependency choices). For routine changes it's optional — it's a tool, not a tax.
 - Check the other CLI exists first; if it doesn't, do a labeled local self-critique rather than blocking.
+- A repository can turn Codex off: a line such as `- Codex: do not use in this repository.` in `.rules`, `AGENTS.md` or `CLAUDE.md`. Then treat Codex as unavailable even when it is installed: send it nothing, and say that the repository's rules turned it off.
 - Default to one read-only review.
 - Don't pin the secondary CLI's model or effort flags, and don't hardcode model names in prompts or docs — inherit that CLI's own defaults so upgrades flow through without leaving stale claims behind.
 - Use a loop only when the user explicitly asks for debate, back-and-forth, or a loop.
@@ -101,7 +102,7 @@ and LOW sections.
 Before shelling out, verify the target CLI exists and is authenticated enough to run:
 
 - Claude: `claude --version` and, when useful, `claude auth status`
-- Codex: `codex --version` and, when useful, `codex exec --help`
+- Codex: `codex --version` and, when useful, `codex exec --help`; and the repository's rules must not turn Codex off (Policy)
 
 If the CLI is missing, blocked, or unauthenticated, say so and perform a local
 critique instead. Do not pretend another model reviewed the work.
@@ -186,7 +187,8 @@ Synchronous form (plan reviews — ask-codex, breakdown). Write the
 prompt file and run the CLI in one shell invocation:
 
 - **In Claude Code:** the other model is Codex. It is available if
-  `codex --version` succeeds.
+  `codex --version` succeeds and the repository's rules do not turn Codex
+  off (Policy).
 
   ```bash
   PROMPT_FILE="$(mktemp)"

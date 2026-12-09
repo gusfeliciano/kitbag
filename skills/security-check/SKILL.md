@@ -21,7 +21,7 @@ the diff is often authored by the model now checking it.
 
 Which CLI am I running in? Use only the matching branch below; never call your own CLI.
 
-- **In Claude Code:** your model is Claude and the other model is Codex. It is available if `codex --version` succeeds. Launch it with:
+- **In Claude Code:** your model is Claude and the other model is Codex. It is available if `codex --version` succeeds and the repository's rules do not turn Codex off (Policy in `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`). Launch it with:
 
   ```bash
   codex exec --cd "$PWD" --sandbox read-only - < "$PROMPT_FILE" > "$OUT_FILE" 2>&1 &

@@ -40,8 +40,11 @@ Do not use it when the user wants the PR left for them to merge: that is
    the change.
 2. `git status --short`, the current branch, and the repository's default
    branch.
-3. The repository's rules: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, and
-   the CI configuration, for the checks to run and how to commit.
+3. The repository's rules: `.rules`, `AGENTS.md`, `CLAUDE.md`,
+   `CONTRIBUTING.md`, and the CI configuration, for the checks to run and
+   how to commit. If they say agents do not merge pull requests, do
+   everything up to the merge, then stop at `full-stop`'s gate and hand off
+   as `full-stop` does (`${CLAUDE_SKILL_DIR}/../full-stop/SKILL.md`).
 4. The workflows this one runs, each before its step:
    `${CLAUDE_SKILL_DIR}/../codex-loop/SKILL.md`,
    `${CLAUDE_SKILL_DIR}/../file-pr/SKILL.md`, and
@@ -83,8 +86,9 @@ one appears.
 2. **Prove it.** Get proof for every change you made. See "Proof".
 3. **Get feedback.** Review the change with `codex-loop`
    (`${CLAUDE_SKILL_DIR}/../codex-loop/SKILL.md`). A full send request is
-   the request to push that `codex-loop` asks for. If Codex is missing or
-   not signed in, the review did not happen: do not skip it and do not
+   the request to push that `codex-loop` asks for. If Codex is missing,
+   not signed in, or turned off by the repository's rules, the review did
+   not happen: do not skip it and do not
    replace it with another reviewer. Ask the user.
 4. **File the PR.** Commit this task's changes first, following the
    repository's commit rules, and leave unrelated changes alone. Rebase onto

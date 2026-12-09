@@ -53,8 +53,8 @@ so anything you skip here you will never hear about.
    exists, read it before replying to a Macroscope finding; its findings cite
    those rules.
 6. `${CLAUDE_SKILL_DIR}/../pr-comment/SKILL.md`, before posting any comment.
-7. The repository's commit and attribution rules (`AGENTS.md`, `CLAUDE.md`,
-   `CONTRIBUTING.md`), before pushing a fix.
+7. The repository's commit, attribution and merge rules (`.rules`,
+   `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`), before pushing a fix.
 
 Use the latest push only to discard superseded check results and news you
 have already handled. A finding that is still open stays open after a push:
@@ -210,7 +210,9 @@ report `needs you`, with NEXT naming that approval, not `ready`.
   conflict is not mechanical, stop and ask.
 - If an overlapping PR makes this one obsolete, stop watching, tell the user,
   and ask before closing it.
-- Merge only when the user explicitly asked. Right before merging, run
+- Merge only when the user explicitly asked, and never when the
+  repository's rules say agents do not merge pull requests: then report the
+  PR as ready and stop. Right before merging, run
   `git fetch` and the readiness check. Never merge with `--admin`. Never
   merge while the branch is BEHIND or DIRTY, while required checks are
   unknown, or when base commits that landed after the last green run touch

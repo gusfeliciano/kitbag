@@ -52,7 +52,7 @@ For high-impact or hard-to-reverse plans (architecture, security/auth, data migr
 
 Which CLI am I running in? Use only the matching branch below; never call your own CLI.
 
-- **In Claude Code:** your model is Claude and the other model is Codex. It is available if `codex --version` succeeds.
+- **In Claude Code:** your model is Claude and the other model is Codex. It is available if `codex --version` succeeds and the repository's rules do not turn Codex off (Policy in `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`).
 
   Run Codex in read-only mode. Write the prompt to a temp file and pipe it — long inline prompts can hang `codex exec`:
 

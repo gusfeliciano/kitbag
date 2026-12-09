@@ -28,6 +28,12 @@
 ## Workflow
 
 <!-- How work gets done here: branching, commits, review, release. -->
+<!-- Optional lines the workflows read:
+- Data policy: <path to the policy in this repository>   (file-pr and pr-comment check against it)
+- Codex: do not use in this repository.   (nothing is sent to the Codex CLI)
+- PR descriptions end with: <line> | nothing   (file-pr records this when it asks)
+- Agent comments on GitHub open with: the attribution callout | <form> | nothing
+-->
 
 -
 

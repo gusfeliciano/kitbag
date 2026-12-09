@@ -16,7 +16,7 @@ You're being asked whether the current branch or change is ready to merge. Run t
 5. **CHANGELOG updated.** If the project has one, does this change appear in it?
 6. **Memory bank updated.** Does `progress.md` reflect what changed? Is `activeContext.md` current? Does `decisionLog.md` reflect any durable decisions?
 7. **No leftover debug code.** Search for `console.log`, `print(`, `debugger`, TODOs without a tracking link, commented-out blocks.
-8. **No secrets leaked.** Scan the diff for API keys, tokens, passwords, internal URLs.
+8. **No secrets leaked.** Scan the diff for API keys, tokens, passwords, internal URLs, and customer data (names, contact details, account or order numbers, including in test fixtures and logs).
 9. **Commit history is reasonable.** Either clean commits or a sensible squash plan.
 10. **Behavior proven.** For each behavior change in the diff, give the evidence you observed this session and how you got it (see below).
 

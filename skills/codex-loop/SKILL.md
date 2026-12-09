@@ -108,7 +108,12 @@ codex --version
 codex login status
 ```
 
-If Codex is missing, not signed in, or blocked, stop and report it. Never
+Then check the repository's rules (`.rules`, `AGENTS.md`, `CLAUDE.md`) for
+a line that turns Codex off (Policy in
+`${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`).
+
+If Codex is missing, not signed in, or blocked, or the repository's rules
+turn it off, stop and report it. Never
 substitute another reviewer, a subagent, or your own critique, and never
 describe the change as reviewed.
 
@@ -234,8 +239,8 @@ When the result is `stuck`, follow it with both sides of each open item.
 
 Stop and report, without starting a round, when:
 
-- Codex is missing, not signed in, or blocked. Say which, and that no review
-  happened.
+- Codex is missing, not signed in, or blocked, or the repository's rules
+  turn it off. Say which, and that no review happened.
 - You are running inside Codex.
 
 Stop and ask when:

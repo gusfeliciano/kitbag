@@ -38,6 +38,25 @@ For non-trivial changes; use judgment on obvious one-liners. (Inspired by Andrej
 - **Surgical changes.** Touch only what the task needs; don't refactor or reformat adjacent code; match existing style; mention unrelated dead code rather than deleting it. One exception: when your fix repairs one occurrence of a defect that repeats at sibling sites, sweep for the siblings and fix or explicitly rule out each, bounded to the same root cause and the same safe fix.
 - **Goal-driven execution.** Turn the task into a verifiable goal and loop until it's met. Judge gates (tests, typecheck, lint, build) by exit code, not by scanning their output for success strings.
 
+## GitHub
+
+These hold in every session, whatever workflow is running. The first line is this project's mode, **work** or **personal**, chosen at setup; edit that line to change it.
+
+- Mode: work. Never commit to or push the default branch. If you are on it, create a branch first.
+- Push only the branch this task is on.
+- Never force push, except where a workflow the user started allows it, and then only with `--force-with-lease` on this task's own branch.
+- Open a pull request only when the user asks for one.
+- Merge only when the user explicitly asks; starting `full-send` is such a request. Never use `--admin` or any other way past branch protection.
+- Post no comment, review or issue that nobody asked for, directly or through a workflow they started.
+- Never change repository settings, secrets, variables or releases, and never delete anything on GitHub: repositories, branches, tags, releases, issues or comments.
+- When GitHub refuses something (branch protection, permissions, a rejected push), stop and ask. Do not retry it or find another way round. A rate-limit fallback that a workflow names is not a way round.
+
+<!-- Personal mode replaces the first line with:
+- Mode: personal. Commit to and push the default branch only when the user asks you to.
+To stop full-send and babysit-pr from merging in this project, add:
+- Agents never merge pull requests.
+-->
+
 ## When the user says "update memory bank"
 
 Refresh every file in `memory-bank/`. Focus especially on `activeContext.md`, `progress.md`, and `decisionLog.md` when decisions changed. A decision the user did not direct or approve is recorded as proposed. Show diffs before writing.

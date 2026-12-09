@@ -13,6 +13,7 @@ In the target, check:
 - Each path in the tables in Step 3.
 - Whether `.claude`, `.claude/skills`, `memory-bank`, or any other folder on the way to a target path is a symbolic link, and whether every target path, fully resolved, stays inside the project.
 - Instruction files: `AGENTS.md`, and any `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`, in the project or in a folder above it.
+- When `gh` is available and the project is on GitHub: whether the repository is public, and whether an organisation owns it (`gh repo view --json visibility,isInOrganization`). If this cannot be read, both are unknown.
 
 ## Step 2. Stop if something is in the way
 
@@ -34,6 +35,8 @@ If any folder on the way to a target path is a symbolic link, or any target path
 | Debugging and reflection | `diagnose`, `grill`, `retro` | nothing |
 
 A group is copied whole or not at all, because its workflows call each other. Hands-off calls `file-pr` and `babysit-pr`, so choosing it also chooses Pull requests; if Pull requests cannot be created, Hands-off is not created either.
+
+**Choose the GitHub mode.** Ask once, unless the user already said, whether this is a **work** or a **personal** project. Suggest work when an organisation owns the repository or that could not be read (Step 1), and personal otherwise; it is only a suggestion. Work: agents never commit to or push the default branch. Personal: they do, when the user asks. Every other GitHub rule in `AGENTS.md` is the same in both. The answer sets the first line of the `## GitHub` section in `AGENTS.md`.
 
 **Core set.** Compare each source path with its target path.
 
@@ -66,20 +69,25 @@ Rules that have no exceptions:
 - The workflows depend on `.claude/skills/_shared/`. If that folder exists and differs, it is **KEEP**, and then no workflow folder is created either: say that the existing `_shared` folder does not match this version, show what differs, and stop for the user to decide. A workflow is only ever created next to a `_shared` folder that is **CREATE** or **SAME**.
 - Also compare by purpose, not only by name: if the project has its own session opener or memory updater under another name (in `.claude/skills/`, `.claude/commands/` or `.agents/skills/`), report it in the plan. Setup deletes and disables nothing.
 
+Memory bank visibility:
+
+- The bank, `.rules` and `AGENTS.md` are committed with the code: anyone who can read the repository can read them, including internal decisions written there later. Say so in the plan.
+- If the repository is public, or its visibility is unknown, ask before creating them: create them and keep internal details out of them; keep the bank and `.rules` out of Git on this machine; or stop. For the second choice, show the lines `memory-bank/` and `.rules` for the user to add to Git's local exclude file (`git rev-parse --git-path info/exclude` prints its path), and say the bank is then not shared with anyone. Setup does not write them.
+
 Instruction files:
 
-- If `AGENTS.md` exists, it is **KEEP**. Show the "Available workflows" section of the template and suggest the user add it themselves if they want it.
-- If a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` exists, in the project or in a folder above it, Claude Code reads that file and may not read `AGENTS.md`. Leave it as it is. For one inside the project, propose in the plan one added line for the user to approve separately: `Read AGENTS.md at the start of every session.` Show it as a diff. For one above the project, only tell the user and show the line; never edit a file outside the project. Never create a `CLAUDE.md`.
+- If `AGENTS.md` exists, it is **KEEP**. Show the "GitHub" section of the template, with the chosen mode, and its "Available workflows" section, and suggest the user add them themselves if they want them.
+- If a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` exists, in the project or in a folder above it, Claude Code reads that file instead of `AGENTS.md`. Leave it as it is. For one inside the project, propose in the plan one added line for the user to approve separately: an import that makes Claude Code load `AGENTS.md` every session, `@AGENTS.md` in a file at the project root or `@../AGENTS.md` in `.claude/CLAUDE.md`. Show it as a diff. If the file already imports `AGENTS.md`, propose nothing; if it has the older line `Read AGENTS.md at the start of every session.`, propose replacing that line with the import. For one above the project, only tell the user: an import there would point at the wrong folder, so suggest setting **Project instructions** to `claude-md-and-agents-md` in `/config`, which loads both files. Never edit a file outside the project. Never create a `CLAUDE.md`.
 
 ## Step 4. Show the plan and wait
 
-Show one list: every target path, its status, and whether Git will see it (tracked, untracked, or ignored). Then ask: **"Create these files?"** and wait. Write nothing before a clear yes.
+Show one list: every target path, its status, and whether Git will see it (tracked, untracked, or ignored). Above it, show the GitHub mode and whether the repository is public, private, internal or unknown. Then ask: **"Create these files?"** and wait. Write nothing before a clear yes.
 
 If every path is **SAME** or **KEEP**, say there is nothing to create and stop.
 
 ## Step 5. Create only what was approved
 
-- Copy each **CREATE** path. Create parent folders as needed. Keep `rotate-check.sh`, `babysit-pr/scripts/pr-wait` and `diagnose/scripts/hitl-loop.template.sh` executable, and do not edit `pr-wait`.
+- Copy each **CREATE** path. Create parent folders as needed. In a new `AGENTS.md`, set the first line of the `## GitHub` section to the chosen mode, as the comment under that section shows; copy everything else as it is. Keep `rotate-check.sh`, `babysit-pr/scripts/pr-wait` and `diagnose/scripts/hitl-loop.template.sh` executable, and do not edit `pr-wait`.
 - Touch nothing else. Do not edit `.gitignore`, Git settings, or any existing file, unless the user approved the one-line `CLAUDE.md` change in Step 3.
 - Do not commit or push.
 

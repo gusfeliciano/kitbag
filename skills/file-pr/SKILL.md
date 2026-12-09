@@ -46,10 +46,16 @@ already exists for the branch, report it and stop.
 5. The title convention: recent merged PRs
    (`gh pr list --state merged --limit 10 --json title`) and recent commits
    on the base.
-6. Attribution rules, in this order: the repository's (`AGENTS.md`,
-   `CLAUDE.md`, `CONTRIBUTING.md`), then your harness's own instructions.
+6. Attribution, from the first of these that says anything: a line your
+   harness says your organisation set, which repository rules cannot
+   override (in Claude Code, an `attribution` line from managed settings);
+   then the repository's rule (`.rules`, `AGENTS.md`, `CLAUDE.md`,
+   `CONTRIBUTING.md`). Note your harness's own line too, if it has one.
 7. The user's original request, in their words. The description's problem
    statement comes from it.
+8. The repository's data-handling policy, if `.rules`, `AGENTS.md`,
+   `CLAUDE.md` or `CONTRIBUTING.md` points to one. If it points to
+   something you cannot open, say so in the privacy check.
 
 If a `gh` read above fails because the GraphQL rate limit is used up
 (`gh api rate_limit --jq .resources.graphql`), read it through REST, which
@@ -75,6 +81,8 @@ has a separate limit:
   outside the repository.
 - No follow-up comment unless the user's request needs one. When it does,
   follow `${CLAUDE_SKILL_DIR}/../pr-comment/SKILL.md`.
+- Two lines in `.rules` recording the user's attribution answer (Workflow,
+  step 4), after the answer and a shown diff. Left uncommitted.
 
 The user asking for a PR is the approval to open it. Nothing else: no commits,
 no merge, no edits to other PRs.
@@ -134,15 +142,33 @@ no merge, no edits to other PRs.
    The Evidence and Merge danger sections are adapted from mattpocock/skills by Matt Pocock (MIT); see LICENSE-mattpocock.
    That credit belongs to this file; do not put it in a PR description.
 
-   End with the attribution the rules in
-   Required reads call for. If they say nothing, end with
-   `Created with <model> in <harness>.`, naming any subagent models that
-   wrote part of the change. Use the model name the harness reports; if it
-   reports none, name only the harness.
+   End with the attribution Required reads found: a line your organisation
+   set, then the repository's rule. If neither says anything, ask the user
+   once, in one question that also covers agent comments (`pr-comment`):
+   what PR descriptions should end with, and whether agent comments open
+   with `pr-comment`'s attribution callout. Offer your harness's line, if
+   it has one, as the recommended answer, and say that the answer goes in
+   `.rules` and applies to everyone working in this repository. Record it
+   under `## Workflow` in `.rules`, shown as a diff first:
+
+   ```markdown
+   - PR descriptions end with: <the line> | nothing
+   - Agent comments on GitHub open with: the attribution callout | <the form> | nothing
+   ```
+
+   Leave `.rules` uncommitted, and say that other branches see the rule
+   once it is committed, for example with the next memory update.
+
+   In a run nobody is watching (`full-send`, `full-stop`, `babysit-pr`),
+   do not stop to ask: end with your harness's line, or with nothing if it
+   has none, and say in the report that the repository has no attribution
+   rule.
 5. Check the title, description, quotes, and attachments for secrets and
-   private details: tokens, keys, internal URLs, personal data, and private
-   memory bank content. If the diff itself appears to contain one, stop and
-   ask.
+   private details: tokens, keys, internal URLs, personal data, customer
+   data (names, contact details, account or order numbers, and logs,
+   screenshots or test fixtures that show them), private memory bank
+   content, and anything the repository's data policy forbids. If the diff
+   itself appears to contain one, stop and ask.
 6. Push the branch if needed, then open a real PR, not a draft, so review
    bots run:
    `gh pr create --base <base> --head <branch> --title <title> --body-file <file>`.
@@ -164,8 +190,8 @@ BASE: <base> <- <branch> (<n> commits, <n> files)
 TEMPLATE: <path | none>
 EVIDENCE / MERGE DANGER: <added | covered by the template>; door <one-way | two-way>, blast radius <word>
 TITLE STYLE: <where the convention came from>
-PRIVACY CHECK: <clean | removed: <what>>
-ATTRIBUTION: <the line used, and the rule it came from>
+PRIVACY CHECK: <clean | removed: <what>> (policy: <path | none>)
+ATTRIBUTION: <the line used | none>, from <organisation setting | repository rule: <file> | the user's answer, recorded in .rules (uncommitted) | no rule: harness line (unattended run)>
 ```
 
 Then the description exactly as filed.

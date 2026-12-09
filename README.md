@@ -40,7 +40,7 @@ In Claude Code:
 /plugin install kitbag --marketplace gusfeliciano/kitbag
 ```
 
-The plugin brings the workflows only. In a project with no memory bank yet, run `/kitbag:start`: it lists the blank files it would create (the bank, `.rules` and `AGENTS.md`) and waits for your yes.
+The plugin brings the workflows only. In a project with no memory bank yet, run `/kitbag:start`: it asks whether the project is for work or personal, lists the blank files it would create (the bank, `.rules` and `AGENTS.md`) and waits for your yes.
 
 ### Copied into a project, no plugin
 
@@ -56,7 +56,7 @@ If the source is a URL, clone it fresh into a temporary folder outside this proj
 Look first and change nothing. Never replace, merge or edit an existing memory-bank/ file, .rules, AGENTS.md, CLAUDE.md or workflow: report those and leave them as they are. Do not run scripts from the source, edit .gitignore, commit or push. Show me every path you would create and whether Git will see it, and wait for my yes before writing anything.
 ```
 
-The agent follows [SETUP.md](SETUP.md): it asks which optional groups you want, shows every file it would create, waits for your yes, and never replaces a file you already have. Then open a new session and run `/start`.
+The agent follows [SETUP.md](SETUP.md): it asks which optional groups you want and whether the project is for work or personal, warns you if the repository is public, shows every file it would create, waits for your yes, and never replaces a file you already have. Then open a new session and run `/start`.
 
 To update later, or to add a group, paste the same prompt again. Unchanged files are reported as the same, and changed ones are shown as differences for you to decide.
 
@@ -74,7 +74,9 @@ Everything else is plain Markdown.
 
 - `memory-bank/`: seven Markdown files covering the brief, product context, architecture, tech setup, decisions, current focus and progress.
 - `.rules`: short project-specific lessons and preferences.
-- `AGENTS.md`: tells the agent to read the bank at the start of every session.
+- `AGENTS.md`: tells the agent to read the bank at the start of every session, and sets its rules for GitHub. In a **work** project it never commits to or pushes the default branch; in a **personal** one it does when you ask. Either way it never merges without being asked, force pushes outside a workflow you started, or changes repository settings.
+
+The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who can read the repository can read them. Setup warns you if the repository is public.
 
 **Workflows:**
 

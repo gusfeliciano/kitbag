@@ -1,6 +1,6 @@
 ---
 name: pr-comment
-description: "Post a GitHub comment or reply on the user's behalf, with an attribution callout, the conclusion first, cited evidence, a secrets check, and a returned URL. Use for every comment an agent posts: whenever you post or reply to a PR comment, review comment, or review thread, including from file-pr, babysit-pr, and modernize-pr."
+description: "Post a GitHub comment or reply on the user's behalf, with the repository's attribution (a callout by default), the conclusion first, cited evidence, a secrets check, and a returned URL. Use for every comment an agent posts: whenever you post or reply to a PR comment, review comment, or review thread, including from file-pr, babysit-pr, and modernize-pr."
 ---
 
 # PR comment
@@ -39,7 +39,10 @@ if neither the user nor the calling workflow asked for one, say nothing.
 3. The public model name your harness reports, and the user's name or GitHub
    login (`gh api user --jq .login`). If the harness reports no model name,
    use the harness name. Never guess a model.
-4. The whole draft, quoted text and attachments included, before you post it.
+4. The repository's rule for attributing agent comments, and its
+   data-handling policy if one is pointed to: `.rules`, `AGENTS.md`,
+   `CLAUDE.md`, `CONTRIBUTING.md`.
+5. The whole draft, quoted text and attachments included, before you post it.
 
 ## Allowed writes
 
@@ -52,14 +55,24 @@ if neither the user nor the calling workflow asked for one, say nothing.
 - Resolving the review thread the reply answers, only after GitHub returned
   the reply's URL. Leave a person's thread for that person to resolve unless
   the user says otherwise.
+- Two lines in `.rules` recording the user's attribution answer (The
+  format), after the answer and a shown diff. Left uncommitted.
 
 If the user asked for this comment, or the calling workflow's request covers
 it, post without asking again. Otherwise show the draft and ask first.
 
 ## The format
 
-Every comment starts with this GitHub note callout, then a blank line, then
-the comment itself:
+Follow the repository's rule for attributing agent comments. When it names
+another form, use that; when its answer is `nothing`, post the comment with
+no attribution. When there is no rule, ask the user once, with the same single question `file-pr`
+asks (`${CLAUDE_SKILL_DIR}/../file-pr/SKILL.md`, Workflow step 4), and record
+the answer in `.rules` the same way. In a run nobody is watching
+(`full-send`, `full-stop`, `babysit-pr`), do not stop to ask: use the callout
+below, and say in the report that the repository has no attribution rule.
+
+By default, every comment starts with this GitHub note callout, then a blank
+line, then the comment itself:
 
 ```md
 > [!NOTE]
@@ -83,15 +96,17 @@ the comment itself:
 - Be brief. No filler, canned thanks, or status narration such as "still
   waiting".
 - Check the entire comment, quotes and attachments included, for secrets and
-  private details: tokens, keys, internal URLs, personal data, and private
-  memory bank content. Remove them, or stop and ask if removing one would
-  change the meaning.
+  private details: tokens, keys, internal URLs, personal data, customer data
+  (names, contact details, account or order numbers, and logs or screenshots
+  that show them), private memory bank content, and anything the
+  repository's data policy forbids. Remove them, or stop and ask if removing
+  one would change the meaning.
 
 ## Workflow
 
 1. Read what you are answering and gather the evidence.
 2. Draft the comment in the format above, in a temporary body file.
-3. Preview the final Markdown: the callout renders as a note, blank lines are
+3. Preview the final Markdown: the callout, if any, renders as a note, blank lines are
    where you meant them, and nothing secret or private remains.
 4. Post it. Confirm GitHub returned the comment or review URL. No URL means
    it was not posted: say so, and check the PR before trying again so you do
