@@ -40,7 +40,7 @@ In Claude Code:
 /plugin install kitbag --marketplace gusfeliciano/kitbag
 ```
 
-The plugin brings the workflows only. In a project with no memory bank yet, run `/kitbag:start`: it asks whether the project is for work or personal, lists the blank files it would create (the bank, `.rules` and `AGENTS.md`) and waits for your yes.
+The plugin brings the workflows only. In a project with no memory bank yet, run `/kitbag:start`: it asks whether the project is for work or personal, lists the blank files it would create (the bank, `.rules` and `AGENTS.md`) and waits for your yes. In a work project it also offers permission rules that make Claude Code ask before every push, pull request and merge.
 
 ### Copied into a project, no plugin
 
@@ -53,7 +53,7 @@ Source: https://github.com/gusfeliciano/kitbag
 
 If the source is a URL, clone it fresh into a temporary folder outside this project. If it is a folder, use it as it is and change nothing in it. Read SETUP.md in the source and follow it exactly. This project is the target.
 
-Look first and change nothing. Never replace, merge or edit an existing memory-bank/ file, .rules, AGENTS.md, CLAUDE.md or workflow: report those and leave them as they are. Do not run scripts from the source, edit .gitignore, commit or push. Show me every path you would create and whether Git will see it, and wait for my yes before writing anything.
+Look first and change nothing. Never replace, merge or edit an existing memory-bank/ file, .rules, AGENTS.md, CLAUDE.md or workflow: report those and leave them as they are. Do not run scripts from the source, edit .gitignore, commit or push. Show me every path you would create and whether Git will see it, and wait for my yes before writing anything. If SETUP.md offers permission rules, show them as a diff and wait for a separate yes.
 ```
 
 The agent follows [SETUP.md](SETUP.md): it asks which optional groups you want and whether the project is for work or personal, warns you if the repository is public, shows every file it would create, waits for your yes, and never replaces a file you already have. Then open a new session and run `/start`.
@@ -64,7 +64,7 @@ To update later, or to add a group, paste the same prompt again. Unchanged files
 
 - [Claude Code](https://claude.com/claude-code).
 - For the pull-request and hands-off workflows: the GitHub command-line tool `gh`.
-- For `ask-codex`, `codex-loop` and the hands-off workflows: the Codex command-line tool.
+- For `ask-codex` and `codex-loop`: the Codex command-line tool. The hands-off workflows use it when it is there; without it, a fresh Claude session reviews the change and `full-send` leaves the merge to you.
 
 Everything else is plain Markdown.
 
@@ -110,7 +110,7 @@ The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who c
 | | `grill` | Interviews you about a plan in rounds, each question with a recommended answer. |
 | | `retro` | After a session, proposes fixes to the project's instructions and checks. Only you can start it. |
 
-The pull-request and hands-off workflows need the GitHub command-line tool `gh`. `codex-loop`, and the two hands-off workflows that use it, need the Codex command-line tool.
+The pull-request and hands-off workflows need the GitHub command-line tool `gh`. `codex-loop` needs the Codex command-line tool. The two hands-off workflows use it when it is there, and otherwise have a fresh Claude session review the change; `full-send` then stops before merging.
 
 ## Already have a memory bank?
 

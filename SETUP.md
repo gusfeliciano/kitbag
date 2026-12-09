@@ -31,7 +31,7 @@ If any folder on the way to a target path is a symbolic link, or any target path
 | Writing | `polish` | nothing |
 | Verification | `verify-map` | an initialized memory bank |
 | Pull requests | `file-pr`, `babysit-pr`, `modernize-pr`, `pr-comment` | the GitHub command-line tool `gh`; `babysit-pr` also needs `python3` |
-| Hands-off | `full-send`, `full-stop`, `codex-loop` | the Pull requests group, and the Codex command-line tool |
+| Hands-off | `full-send`, `full-stop`, `codex-loop` | the Pull requests group. The Codex command-line tool is optional: without it, a fresh Claude session reviews the change and `full-send` does not merge |
 | Debugging and reflection | `diagnose`, `grill`, `retro` | nothing |
 
 A group is copied whole or not at all, because its workflows call each other. Hands-off calls `file-pr` and `babysit-pr`, so choosing it also chooses Pull requests; if Pull requests cannot be created, Hands-off is not created either.
@@ -79,6 +79,14 @@ Instruction files:
 - If `AGENTS.md` exists, it is **KEEP**. Show the template's "Available workflows" section, and its "GitHub" section with the chosen mode unless the file already has a `## GitHub` section, and suggest the user add them themselves if they want them.
 - If a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` exists, in the project or in a folder above it, Claude Code reads that file instead of `AGENTS.md`. Leave it as it is. For one inside the project, propose in the plan one added line for the user to approve separately: an import that makes Claude Code load `AGENTS.md` every session, `@AGENTS.md` in a file at the project root or `@../AGENTS.md` in `.claude/CLAUDE.md`. Show it as a diff. If the file already imports `AGENTS.md`, propose nothing; if it has the older line `Read AGENTS.md at the start of every session.`, propose replacing that line with the import. For one above the project, only tell the user: an import there would point at the wrong folder, so suggest setting **Project instructions** to `claude-md-and-agents-md` in `/config`, which loads both files. Never edit a file outside the project. Never create a `CLAUDE.md`.
 
+Permission rules (offered separately):
+
+- In work mode, offer the rules in `skills/_shared/templates/permissions.json`. In personal mode, say they exist and offer them only if the user wants them.
+- Say what they do: Claude Code asks before every push, pull request, merge, comment and GitHub API call, and refuses force pushes and repository deletion. Pushes with `--force-with-lease`, which some workflows use on their own branch, are asked about, not refused. Without such rules, auto mode pushes to any branch, the default branch included, without asking. With them, `full-stop` and `full-send` stop for a yes at each push.
+- Say what they do not do: the Claude Code docs say these rules are not a security boundary, and a form such as `git -C . push` gets past them. Branch protection on GitHub is what reliably stops a push or merge.
+- Let the user pick where they go: `.claude/settings.json` (everyone who clones the project), `.claude/settings.local.json` (this person, this project), or their own user settings, `~/.claude/settings.json` or the one under `$CLAUDE_CONFIG_DIR` if that is set (this person, every project). The user settings file is outside the project; it is the one file outside the project setup may write, and only with this yes.
+- Show the result as a diff and ask for its own yes, apart from the file list. Add the entries to the file's `permissions.ask` and `permissions.deny` lists, skipping any already there, and never remove or change anything else. If the file is not valid JSON, stop and show it.
+
 ## Step 4. Show the plan and wait
 
 Show one list: every target path, its status, and whether Git will see it (tracked, untracked, or ignored). Above it, show the GitHub mode and whether the repository is public, private, internal, not on GitHub yet, or unknown. Then ask: **"Create these files?"** and wait. Write nothing before a clear yes.
@@ -88,7 +96,7 @@ If every path is **SAME** or **KEEP**, say there is nothing to create and stop.
 ## Step 5. Create only what was approved
 
 - Copy each **CREATE** path. Create parent folders as needed. In a new `AGENTS.md`, set the first line of the `## GitHub` section to the chosen mode, as the comment under that section shows; copy everything else as it is. Keep `rotate-check.sh`, `babysit-pr/scripts/pr-wait` and `diagnose/scripts/hitl-loop.template.sh` executable, and do not edit `pr-wait`.
-- Touch nothing else. Do not edit `.gitignore`, Git settings, or any existing file, unless the user approved the one-line `CLAUDE.md` change in Step 3.
+- Touch nothing else. Do not edit `.gitignore`, Git settings, or any existing file, unless the user approved the one-line `CLAUDE.md` change or the permission rules in Step 3.
 - Do not commit or push.
 
 ## Step 6. Report and hand over

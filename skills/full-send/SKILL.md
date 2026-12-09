@@ -1,6 +1,6 @@
 ---
 name: full-send
-description: "Finish the current work end to end without supervision: complete the change, prove it, review it with Codex, file the PR, see it through CI and review, and merge it. Started only by the user, with the full-send slash command."
+description: "Finish the current work end to end without supervision: complete the change, prove it, review it (with Codex when it is available), file the PR, see it through CI and review, and merge it. Started only by the user, with the full-send slash command."
 disable-model-invocation: true
 ---
 
@@ -89,9 +89,17 @@ one appears.
 3. **Get feedback.** Review the change with `codex-loop`
    (`${CLAUDE_SKILL_DIR}/../codex-loop/SKILL.md`). A full send request is
    the request to push that `codex-loop` asks for. If Codex is missing,
-   not signed in, or turned off by the repository's rules, the review did
-   not happen: do not skip it and do not
-   replace it with another reviewer. Ask the user.
+   not signed in or blocked, or the repository's rules turn it off, run the
+   same loop with a fresh subagent in Codex's place: `codex-loop`'s scope,
+   briefs, ledger, budget and answers to findings, and its read-only
+   instruction. Give the subagent the diff, the intent and the check
+   results, not your reasoning, and start a new one for every round. This
+   is a same-model review: call it that wherever you report it, and in the
+   PR description write `Reviewed with a same-model loop: <N> rounds.
+   Codex was not used.` Then run the rest of this task as `full-stop`
+   (`${CLAUDE_SKILL_DIR}/../full-stop/SKILL.md`): never merge on a
+   same-model review. If your harness cannot start a subagent, the review
+   did not happen: ask the user. Never skip the review.
 4. **File the PR.** Commit this task's changes first, following the
    repository's commit rules, and leave unrelated changes alone. Rebase onto
    the latest base branch: the open PR's base if there is one, otherwise the
@@ -108,9 +116,10 @@ one appears.
    merge: the merge is step 6, under this workflow's own gate. Fix real
    findings and CI failures. Get proof for each fix before you push it.
    After a rebase with meaningful conflict fixes, or any fix that changes
-   behavior, prove the result again and run one more `codex-loop` round on
-   the final diff.
-6. **Merge** when the merge gate passes, pinned to the commit you checked:
+   behavior, prove the result again and run one more review round, with
+   the same reviewer, on the final diff.
+6. **Merge** when the merge gate passes, never after a same-model review
+   (step 3), pinned to the commit you checked:
    `gh pr merge <pr> --match-head-commit <sha>` with the method the
    repository uses.
 7. **Report** in your final message. See "Output contract".
@@ -145,7 +154,8 @@ confidence. Ask the user.
 Full confidence means all of these are true on the latest commit:
 
 - Your proof covers every change in the diff.
-- The last `codex-loop` approval covers the behavior in the final diff.
+- The last review approval, from `codex-loop` or the same-model loop,
+  covers the behavior in the final diff.
 - Required checks are green.
 - Review bots have finished, and each finding is fixed or dismissed with a
   written reason.
@@ -178,8 +188,8 @@ recommendation first.
 Ask only when you cannot continue alone:
 
 - You cannot prove the change.
-- The Codex review could not run, or it ended stuck with a blocker or should
-  still open.
+- No review could run, neither Codex nor a subagent, or it ended stuck with
+  a blocker or should still open.
 - The merge gate cannot pass, and you cannot fix that yourself.
 - The next step is outside the grant above: deleting data, touching
   production, changing things outside the repository, closing a PR, or
@@ -202,7 +212,7 @@ Your final message, after the merge:
 FULL-SEND: <merged | not merged, needs you> <PR URL>
 MERGE COMMIT: <sha> (<method>) | none
 PROOF: <what you observed, and the test methods used>
-REVIEW: <codex-loop result: rounds, verdict, fixed and declined findings>
+REVIEW: <codex-loop | same-model loop (Codex not used: <why>)>: rounds, verdict, fixed and declined findings
 CHECKS: <required checks and their state on the merged head>
 DECISIONS: <each decision you made for the user, one per line> | none
 FOLLOW-UPS: <declined findings and anything left for later> | none

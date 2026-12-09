@@ -85,7 +85,7 @@ FULL-STOP: <ready to merge | waiting for required approval | blocked | merged by
 HEAD: <final head sha>
 STATE: <open and unmerged | merged by <who> | closed>; auto-merge: <off | turned off by this run | could not turn off>
 PROOF: <what you observed, and the test methods used>
-REVIEW: <codex-loop result: rounds, verdict, fixed and declined findings>
+REVIEW: <codex-loop | same-model loop (Codex not used: <why>)>: rounds, verdict, fixed and declined findings
 CHECKS: <required checks and their state on the final head>
 DECISIONS: <each decision you made for the user, one per line> | none
 REMAINING RISKS: <what is not proven or not reviewed> | none
