@@ -5,6 +5,8 @@ description: "Refresh memory-bank files after a work session. Use when the user 
 
 # Update Memory
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Update the memory bank to reflect the work done this session. Always show proposed diffs before writing anything.
 
 ## Workflow

@@ -5,9 +5,13 @@ description: "Ask Codex CLI for an independent second opinion while working in C
 
 # /ask-codex
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Use this when the user wants an independent Codex review of a plan, architecture decision, implementation approach, PRD interpretation, or risk assessment while working in Claude Code.
 
 This workflow shells out to the Codex CLI. It does not require MCP.
+
+It is written for Claude Code, where Codex is the other model. If you are running inside Codex, do not call the Codex CLI: a workflow never calls its own CLI. Ask Claude instead, with the same prompt and the command under "In Codex" in `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`, and say in the output that Claude gave the opinion. If Claude is missing or not signed in, use the Fallback at the end.
 
 ## Preconditions
 

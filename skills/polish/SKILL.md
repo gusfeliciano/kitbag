@@ -5,6 +5,8 @@ description: "Rewrite the text you name to the project's house rules and show th
 
 # Polish
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Rewrite text so a reader gets the facts faster. This workflow proposes a
 rewrite and stops. It does not write files.
 

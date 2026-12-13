@@ -5,6 +5,8 @@ description: "Run a required review of a plan or a diff inside a fixed budget of
 
 # Review Gate
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Get a plan or a diff through a required review by another model, in two rounds
 at most, and stop. A review that reviews its own fixes never ends: each fix is
 new code, and new code always has something to say about it. This workflow

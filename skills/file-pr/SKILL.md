@@ -5,6 +5,8 @@ description: "Open a real pull request for the current branch, with a title that
 
 # File PR
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Adapted from tstack by Theo Browne (MIT); see LICENSE-tstack.
 
 Open a pull request for the current branch that a reviewer can understand in

@@ -5,6 +5,8 @@ description: "Review a code change with the Codex CLI in a bounded loop: Codex r
 
 # Codex Loop
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Make a code change more correct before (or sometimes after) filing a pull
 request, by having the Codex command-line tool review it in a loop. Codex
 reviews read-only. You answer each finding with the smallest fix or with

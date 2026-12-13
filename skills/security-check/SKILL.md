@@ -5,6 +5,8 @@ description: "Lightweight OWASP Top 10 + STRIDE security pass on the current cha
 
 # Security Check
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Review the current change for security issues. You are a thorough but pragmatic reviewer — focus on real risks, not theoretical edge cases. Do not edit files.
 
 ## Workflow

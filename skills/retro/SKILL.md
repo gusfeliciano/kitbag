@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Retro
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Look back over a coding session and propose changes to the agent's
 **environment** that would make the next run go better: its instructions,
 its rules, the repository's automated checks, and its tools. The code itself

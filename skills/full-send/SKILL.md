@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Full Send
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Adapted from tstack by Theo Browne (MIT); see LICENSE-tstack.
 
 The user started this because they are not watching this session, and they

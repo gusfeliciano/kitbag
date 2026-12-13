@@ -5,6 +5,8 @@ description: "Start or resume a memory-bank project. Use: `start` (dashboard and
 
 # Start
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 You are starting a new session on this project. Your memory has reset; the memory bank is your only continuity. Use this workflow to orient the session around the project memory bank.
 
 Arguments the user gave with the call (Claude Code substitutes them here: [$ARGUMENTS]; in Codex they are in the user's message after the skill name).

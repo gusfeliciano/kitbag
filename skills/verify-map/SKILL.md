@@ -5,6 +5,8 @@ description: "Create or refresh a feature's verification map in the memory bank 
 
 # Verify map
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Write down how to see one feature work with your own eyes, and what happened
 the last time someone did. The result is one file in the memory bank that the
 next session can follow.

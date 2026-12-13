@@ -5,6 +5,8 @@ description: "Break down a task before implementation. Use when the user asks to
 
 # Breakdown
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 For the task the user just described, do NOT take any action yet: produce a plan first. Do not edit files while planning.
 
 ## Workflow

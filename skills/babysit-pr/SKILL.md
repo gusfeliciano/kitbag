@@ -5,6 +5,8 @@ description: "Watch a pull request through CI and review with one watcher (T3 Co
 
 # Babysit PR
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 See a pull request through CI and review. Use one watcher, fix what is really
 broken, decline what is not worth doing with a written reason, and report
 when the PR is ready. It merges only when the user explicitly asks.

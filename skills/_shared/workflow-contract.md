@@ -18,6 +18,10 @@ Every workflow should make these things clear:
 Every reference to "the memory bank" or `.rules` in a workflow means the
 project's `memory-bank/` folder and the `.rules` file at the project root.
 
+## Paths to other Kitbag files
+
+A workflow points at its own files and at shared ones through `${CLAUDE_SKILL_DIR}`, which Claude Code replaces with the workflow's folder. Codex does not, so every workflow that uses it carries one line, under its title, telling the agent to read the placeholder as the folder the file is in. Keep that line when you add a path.
+
 ## Defaults
 
 - Read `AGENTS.md`, the relevant memory-bank files, `.rules`, and recent git history when project intent matters.

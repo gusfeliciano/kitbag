@@ -5,6 +5,8 @@ description: "Bring an old pull request up to date, or decide it should not land
 
 # Modernize PR
 
+If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
 Adapted from tstack by Theo Browne (MIT); see LICENSE-tstack.
 
 Modernize the idea, not just the branch. A clean rebase does not prove that a
