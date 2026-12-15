@@ -124,7 +124,10 @@ one appears.
    (step 3), pinned to the commit you checked:
    `gh pr merge <pr> --match-head-commit <sha>` with the method the
    repository uses.
-7. **Report** in your final message. See "Output contract".
+7. **Report** in your final message. See "Output contract". If this session ran
+   inside a linked Git worktree (not the primary checkout), list its path and
+   branch under `FOLLOW-UPS` as ready to remove via `/cleanup-worktrees` (never
+   delete the active checkout out from under the running session).
 
 Stay active from step 1 to step 7. If you end your turn while checks or
 review bots are pending, the work stops, because nobody will prompt you

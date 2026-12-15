@@ -30,7 +30,7 @@ If any folder on the way to a target path is a symbolic link, or any target path
 | Planning and review | `breakdown`, `review`, `review-gate`, `preflight`, `security-check`, `ask-codex` | `ask-codex` needs the Codex command-line tool |
 | Writing | `polish` | nothing |
 | Verification | `verify-map` | an initialized memory bank |
-| Pull requests | `file-pr`, `babysit-pr`, `modernize-pr`, `pr-comment` | the GitHub command-line tool `gh`; `babysit-pr` also needs `python3` |
+| Pull requests | `file-pr`, `babysit-pr`, `modernize-pr`, `pr-comment`, `cleanup-worktrees` | the GitHub command-line tool `gh`; `babysit-pr` also needs `python3` |
 | Hands-off | `full-send`, `full-stop`, `codex-loop` | the Pull requests group. The Codex command-line tool is optional: without it, a fresh Claude session reviews the change and `full-send` does not merge |
 | Debugging and reflection | `diagnose`, `grill`, `retro` | nothing |
 

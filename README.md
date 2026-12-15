@@ -104,6 +104,7 @@ The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who c
 | | `babysit-pr` | Watches a pull request through checks and review, and fixes real findings. |
 | | `modernize-pr` | Decides whether a stale pull request should be refreshed, reworked or closed. |
 | | `pr-comment` | Rules for any comment posted on your behalf. |
+| | `cleanup-worktrees` | Audits linked worktrees and local branches against GitHub PR merge state and cleanliness, removing only approved safe items. |
 | Hands-off | `full-stop` | Finishes a change, proves it, gets it reviewed, files the pull request, watches it, and stops when it is ready for you to merge. |
 | | `full-send` | The same, and merges once everything passes. Only you can start it. |
 | | `codex-loop` | Reviews a change with the Codex command-line tool in rounds until both agree, or the round budget runs out. |
