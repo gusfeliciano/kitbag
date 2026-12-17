@@ -66,6 +66,7 @@ Refresh every file in `memory-bank/`. Focus especially on `activeContext.md`, `p
 Kitbag's workflows. Copied into this project they are called as `/name`; loaded from the Kitbag plugin they are `/kitbag:name`:
 
 - `start` — read the bank, show a status dashboard and what is waiting on you, ask where to pick up (`start quick` for a short summary, `start setup` for guided setup)
+- `brief` — in the middle of a session, say in plain words what is done, what is not, and what is waiting on you (`brief short` for three lines)
 - `update-memory` — refresh the memory bank from this session's work, with diffs shown first
 - `discover` — define a project from a rough idea and seed the bank (no code yet)
 - `from-prd` — seed the bank from an existing PRD, brief, or spec

@@ -43,6 +43,7 @@ A group is copied whole or not at all, because its workflows call each other. Ha
 | Source (in this folder) | Target (in the project) |
 |---|---|
 | `skills/start/` | `.claude/skills/start/` |
+| `skills/brief/` | `.claude/skills/brief/` |
 | `skills/update-memory/` | `.claude/skills/update-memory/` |
 | `skills/discover/` | `.claude/skills/discover/` |
 | `skills/from-prd/` | `.claude/skills/from-prd/` |
