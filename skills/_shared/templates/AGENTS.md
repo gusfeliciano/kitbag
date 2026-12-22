@@ -1,32 +1,35 @@
 # Project Agent Instructions
 
-This project keeps a memory bank. Your memory resets between sessions, so the memory bank is your only continuity. Treat it as the source of truth for project intent.
+This project keeps a memory bank: the record of project intent that sessions, agents and people share. Treat it as the source of truth for that intent.
 
-## At the start of every session
+## At the start of a session
 
-Read these files, in this order, before doing anything else:
+Before work that depends on project intent or current state, read:
 
-1. `memory-bank/projectbrief.md` — what we're building and why
-2. `memory-bank/productContext.md` — the user problem and UX goals
-3. `memory-bank/systemPatterns.md` — architecture and design decisions
-4. `memory-bank/techContext.md` — stack, constraints, dependencies
-5. `memory-bank/decisionLog.md` — durable decisions and ADR index
-6. `memory-bank/activeContext.md` — current focus (most important)
-7. `memory-bank/progress.md` — what works, what's broken
-8. `.rules` — project-specific patterns and preferences
+- `memory-bank/activeContext.md` — current focus (most important)
+- `.rules` — project-specific patterns and preferences. If it has grown long, read its `User preferences` and `Workflow` sections, and search the rest for the files and tools you're about to use before you edit or run them.
+- The last 5–10 git commits
 
-Then read the last 5–10 git commits for recent context.
+Read the rest when the task touches it. When a file is long, search it for the area you're working on instead of reading it whole:
+
+- `memory-bank/projectbrief.md` — what we're building and why
+- `memory-bank/productContext.md` — the user problem and UX goals
+- `memory-bank/systemPatterns.md` — architecture and design decisions
+- `memory-bank/techContext.md` — stack, constraints, dependencies
+- `memory-bank/decisionLog.md` — durable decisions and ADR index
+- `memory-bank/progress.md` — what works, what's broken
 
 If the task clearly touches a specific feature, integration, deployment path, testing strategy, or API, look for relevant optional docs under `memory-bank/` and read only the ones that apply. `memory-bank/archive/` holds rotated history. It is never part of the session read; open it only when a task needs that history.
 
-If any memory bank file is missing, empty, or still only template placeholders, note it and ask the user before proceeding. A new bank starts blank by design. The `start` workflow routes a missing or blank bank to the right seed workflow: `discover` (no code yet), `from-prd` (a spec, no code yet), or `init-memory` (code exists, with or without a spec).
+If a memory bank file you read is missing, empty, or still only template placeholders, note it and ask the user before proceeding. A new bank starts blank by design. The `start` workflow routes a missing or blank bank to the right seed workflow: `discover` (no code yet), `from-prd` (a spec, no code yet), or `init-memory` (code exists, with or without a spec).
 
 ## While working
 
 - Keep `activeContext.md` honest as the focus shifts during the session.
 - For work that spans sessions, keep a `## Checkpoint` section in `activeContext.md` current: one resumable state (branch, what's done, the exact next step). Overwrite it, don't append; clear it when the work ships.
 - When you discover a lesson that is non-obvious, reusable, costly to rediscover, and not already captured in code, tests, comments, or docs, append it to `.rules`.
-- Before significant work, propose a plan and wait for confirmation. Once a plan or scope is approved, work autonomously inside that lane without re-asking per file; still stop for destructive actions, scope changes, outward-facing actions, and any approval gate a workflow itself defines.
+- For multi-step work, give the plan in a few lines, then carry on with routine, reversible steps (code edits, local builds, tests).
+- Get a go-ahead before changing product scope, architecture, dependencies, security or auth, data or schemas, or public behavior, and before destructive or outward-facing actions. Once a plan or scope is approved, work inside it without re-asking per file; still stop for destructive actions, scope changes, outward-facing actions, and any approval gate a workflow itself defines.
 - The memory bank is the source of truth for intent; code and observed results are the source of truth for current behavior. When they conflict, classify before acting: a stale current fact means the bank needs updating; code that breaks an accepted decision or intent is a possible regression. Flag either so the user can decide. Never rewrite accepted intent to match the code.
 
 ## Making changes
@@ -59,7 +62,7 @@ To stop full-send and babysit-pr from merging in this project, add:
 
 ## When the user says "update memory bank"
 
-Refresh every file in `memory-bank/`. Focus especially on `activeContext.md`, `progress.md`, and `decisionLog.md` when decisions changed. A decision the user did not direct or approve is recorded as proposed. Show diffs before writing.
+Run the `update-memory` workflow: refresh `activeContext.md` and `progress.md`, and touch the other files only where something they record has changed or gone stale. A decision the user did not direct or approve is recorded as proposed. Show diffs before writing.
 
 ## Available workflows
 

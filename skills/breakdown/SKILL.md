@@ -99,7 +99,7 @@ Wait. Do not start executing until the user confirms.
 
 ## Rules
 
-- Keep plans to 3–7 concrete steps, each starting with a verb (add, refactor, test, document, deploy). If the plan is longer than 7 steps, the task is too big — recommend splitting it.
+- Use as many concrete steps as the work needs, each starting with a verb (add, refactor, test, document, deploy). If the plan holds parts that could ship on their own, recommend splitting it and say where.
 - Each step ends with `→ verify: [how you'll know it worked]`. Reframe imperative steps as verifiable goals — "add validation" becomes "write tests for invalid inputs, then make them pass".
 - If you have to assume something material, say so explicitly. Don't bury assumptions inside step descriptions.
 - If the request has more than one reasonable interpretation, lay them out and ask which one — don't silently pick.

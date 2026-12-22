@@ -2,7 +2,7 @@
 
 A project memory bank for Claude Code, with the workflows that read and update it.
 
-An agent's memory resets between sessions. Kitbag keeps what matters in a small set of Markdown files in your repository, and gives Claude Code workflows to open a session from them and to update them, with diffs shown first, when the work is done.
+Kitbag keeps what matters about a project in a small set of Markdown files in your repository, where every session and teammate can read it, and gives Claude Code workflows to open a session from them and to update them, with diffs shown first, when the work is done.
 
 ## What a session looks like
 
@@ -74,7 +74,7 @@ Everything else is plain Markdown.
 
 - `memory-bank/`: seven Markdown files covering the brief, product context, architecture, tech setup, decisions, current focus and progress.
 - `.rules`: short project-specific lessons and preferences.
-- `AGENTS.md`: tells the agent to read the bank at the start of every session, and sets its rules for GitHub. In a **work** project it never commits to or pushes the default branch; in a **personal** one it does when you ask. Either way it never merges without being asked or force pushes outside a workflow you started, and it changes repository settings or deletes a branch, tag or release only when you ask for exactly that.
+- `AGENTS.md`: tells the agent to read the current focus and `.rules` at the start of a session and the rest of the bank when a task needs it, and sets its rules for GitHub. In a **work** project it never commits to or pushes the default branch; in a **personal** one it does when you ask. Either way it never merges without being asked or force pushes outside a workflow you started, and it changes repository settings or deletes a branch, tag or release only when you ask for exactly that.
 
 The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who can read the repository can read them. Setup warns you if the repository is public.
 
