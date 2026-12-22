@@ -1,6 +1,6 @@
 ---
 name: babysit-pr
-description: "Watch a pull request through CI and review with one watcher (T3 Code's watch_pull_request, or the bundled pr-wait script), fix real findings, decline scope creep with a written reason, and report when it is ready. Use when the user asks to watch, monitor, or babysit a PR. Merges only when explicitly asked."
+description: "Watch a pull request through CI and review with one watcher (T3 Code's watch_pull_request, or the bundled pr-wait script), fix real findings, decline scope creep with a written reason, and report when it is ready. Use when the user asks to watch, monitor, or babysit a PR, or only to post or reply to a comment on one. Merges only when explicitly asked."
 ---
 
 # Babysit PR
@@ -28,8 +28,12 @@ babysit-pr 482 and merge when ready
 Use it when the user asks to watch, monitor, or babysit a PR, or when
 `file-pr` was asked to babysit the PR it opened.
 
-Do not use it to file a PR (`file-pr`) or to revive an old one
-(`modernize-pr`). Do not use it to merge a PR nobody asked you to merge.
+When the user asks only for a comment or a reply on a PR, follow
+`${CLAUDE_SKILL_DIR}/../_shared/pr-comment.md` alone: no watcher, no pushes, and
+its own output contract instead of this one.
+
+Do not use it to file a PR (`file-pr`). Do not use it to merge a PR nobody
+asked you to merge.
 
 ## Required reads
 
@@ -54,7 +58,7 @@ so anything you skip here you will never hear about.
    comments on this PR or recent ones. If `.macroscope/check-run-agents/*.md`
    exists, read it before replying to a Macroscope finding; its findings cite
    those rules.
-6. `${CLAUDE_SKILL_DIR}/../pr-comment/SKILL.md`, before posting any comment.
+6. `${CLAUDE_SKILL_DIR}/../_shared/pr-comment.md`, before posting any comment.
 7. The repository's commit, attribution and merge rules (`.rules`,
    `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`), before pushing a fix.
 
@@ -74,7 +78,7 @@ Asking you to babysit a PR approves these, and only these:
   `git push --force-with-lease=<branch>:<head sha you observed>` and nothing
   else. Never push to the base or any other branch.
 - Comments and replies, and resolving a bot's thread after your reply has
-  posted, following `${CLAUDE_SKILL_DIR}/../pr-comment/SKILL.md`.
+  posted, following `${CLAUDE_SKILL_DIR}/../_shared/pr-comment.md`.
 - Re-running failed CI jobs once when their log shows an infrastructure
   flake: `gh run rerun <run-id> --failed`.
 - T3 Code's `watch_pull_request` and `unwatch_pull_request` on this PR.

@@ -82,7 +82,7 @@ has a separate limit:
 - One pull request: `gh pr create`. The body goes through a temporary file
   outside the repository.
 - No follow-up comment unless the user's request needs one. When it does,
-  follow `${CLAUDE_SKILL_DIR}/../pr-comment/SKILL.md`.
+  follow `${CLAUDE_SKILL_DIR}/../_shared/pr-comment.md`.
 - Two lines in `.rules` recording the user's attribution answer (Workflow,
   step 4), after the answer and a shown diff. Left uncommitted.
 
@@ -146,9 +146,9 @@ no merge, no edits to other PRs.
 
    End with the attribution Required reads found: a line your organisation
    set, then the repository's rule. If neither says anything, ask the user
-   once, in one question that also covers agent comments (`pr-comment`):
-   what PR descriptions should end with, and whether agent comments open
-   with `pr-comment`'s attribution callout. Offer your harness's line, if
+   once, in one question that also covers agent comments: what PR
+   descriptions should end with, and whether agent comments open with the
+   attribution callout in `${CLAUDE_SKILL_DIR}/../_shared/pr-comment.md`. Offer your harness's line, if
    it has one, as the recommended answer, and say that the answer goes in
    `.rules` and applies to everyone working in this repository. Record it
    under `## Workflow` in `.rules`, shown as a diff first:
@@ -210,7 +210,7 @@ Stop and ask, before pushing or opening anything, when:
 - The branch has no commits ahead of the base.
 - There are uncommitted changes. Ask whether they belong in this PR; do not
   commit them yourself. The one exception: when the only uncommitted change
-  is the attribution lines in `.rules` that this workflow or `pr-comment`
+  is the attribution lines in `.rules` that this workflow or `pr-comment.md`
   recorded, carry on and leave them out of the PR, and say they are still
   uncommitted.
 - The diff contains changes unrelated to the goal, or something that looks

@@ -1,9 +1,4 @@
----
-name: pr-comment
-description: "Post a GitHub comment or reply on the user's behalf, with the repository's attribution (a callout by default), the conclusion first, cited evidence, a secrets check, and a returned URL. Use for every comment an agent posts: whenever you post or reply to a PR comment, review comment, or review thread, including from file-pr, babysit-pr, and modernize-pr."
----
-
-# PR comment
+# Comments on GitHub
 
 If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
 
@@ -11,16 +6,7 @@ Adapted from tstack by Theo Browne (MIT); see LICENSE-tstack.
 
 Rules for every comment you post on GitHub on the user's behalf. Follow them
 whether the user asked for the comment directly or another workflow needs one:
-`file-pr`, `babysit-pr`, and `modernize-pr` point here.
-
-Call it as `/pr-comment <PR or thread URL> [what to say]` in Claude Code or
-`$pr-comment <PR or thread URL> [what to say]` in Codex. For example:
-
-```text
-pr-comment 482 "the retry change is intentional; see the linked issue"
-pr-comment https://github.com/acme/shop/pull/482#discussion_r1234567
-pr-comment                     # then say what to reply to, and the gist
-```
+`file-pr` and `babysit-pr` point here.
 
 ## Trigger
 

@@ -72,7 +72,11 @@ Fetch the target branch and check the live PR's head, base, checks, reviews,
 and mergeability. Confirm it is open, not a draft, and not set to merge
 without the user. If someone else merged it, report that instead.
 
-- **Ready to merge:** the merge gate passes. Leave the PR open and unmerged.
+- **Ready to merge:** the merge gate passes. Leave the PR open and unmerged. If
+  the review was a same-model one, say so first under `REMAINING RISKS`.
+- **Not fully reviewed:** everything else passes, but no reviewer has seen some
+  late fixes and no round is left. Name each one. The user decides whether to
+  merge it or ask for another round.
 - **Waiting for required approval:** only a person's approval remains.
   Confirm that this is the actual blocker.
 - **Blocked:** explain what prevents readiness, what you tried, and what is
@@ -83,11 +87,11 @@ Make sure no watcher is left running before the handoff or a question.
 ## Output contract
 
 ```text
-FULL-STOP: <ready to merge | waiting for required approval | blocked | merged by someone else> <PR URL>
+FULL-STOP: <ready to merge | not fully reviewed | waiting for required approval | blocked | merged by someone else> <PR URL>
 HEAD: <final head sha>
 STATE: <open and unmerged | merged by <who> | closed>; auto-merge: <off | turned off by this run | could not turn off>
 PROOF: <what you observed, and the test methods used>
-REVIEW: <codex-loop | same-model loop (Codex not used: <why>)>: rounds, verdict, fixed and declined findings
+REVIEW: <loop with Codex | loop with Claude | same-model loop (the other model was not used: <why>)>: rounds, verdict, fixed and declined findings
 CHECKS: <required checks and their state on the final head>
 DECISIONS: <each decision you made for the user, one per line> | none
 REMAINING RISKS: <what is not proven or not reviewed> | none

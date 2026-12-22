@@ -21,7 +21,7 @@ Read the rest when the task touches it. When a file is long, search it for the a
 
 If the task clearly touches a specific feature, integration, deployment path, testing strategy, or API, look for relevant optional docs under `memory-bank/` and read only the ones that apply. `memory-bank/archive/` holds rotated history. It is never part of the session read; open it only when a task needs that history.
 
-If a memory bank file you read is missing, empty, or still only template placeholders, note it and ask the user before proceeding. A new bank starts blank by design. The `start` workflow routes a missing or blank bank to the right seed workflow: `discover` (no code yet), `from-prd` (a spec, no code yet), or `init-memory` (code exists, with or without a spec).
+If a memory bank file you read is missing, empty, or still only template placeholders, note it and ask the user before proceeding. A new bank starts blank by design. The `setup` workflow fills it from an idea, a spec or the existing code; `start` routes a missing or blank bank there.
 
 ## While working
 
@@ -64,32 +64,9 @@ To stop full-send and babysit-pr from merging in this project, add:
 
 Run the `update-memory` workflow: refresh `activeContext.md` and `progress.md`, and touch the other files only where something they record has changed or gone stale. A decision the user did not direct or approve is recorded as proposed. Show diffs before writing.
 
-## Available workflows
+## Kitbag workflows
 
-Kitbag's workflows. Copied into this project they are called as `/name`; loaded from the Kitbag plugin they are `/kitbag:name`:
-
-- `start` — read the bank, show a status dashboard and what is waiting on you, ask where to pick up (`start quick` for a short summary, `start setup` for guided setup)
-- `brief` — in the middle of a session, say in plain words what is done, what is not, and what is waiting on you (`brief short` for three lines)
-- `update-memory` — refresh the memory bank from this session's work, with diffs shown first
-- `discover` — define a project from a rough idea and seed the bank (no code yet)
-- `from-prd` — seed the bank from an existing PRD, brief, or spec
-- `init-memory` — analyze the codebase and propose initial bank contents (code already exists)
-
-Optional workflows, present only if they were set up in this project or the plugin is loaded:
-
-- `breakdown` — break a task into steps before starting
-- `review` — review the current branch or diff
-- `review-gate` — run a required review by another model in two rounds at most, and stop
-- `preflight` — pre-merge readiness checklist
-- `security-check` — a light security pass on the current change
-- `ask-codex` — ask the Codex CLI for a second opinion
-- `polish` — rewrite prose so a reader gets the facts faster; proposes, never writes
-- `verify-map` — record how to verify a feature by hand, and what was seen
-- `file-pr`, `babysit-pr`, `modernize-pr`, `pr-comment`, `cleanup-worktrees` — open a pull request, watch it through checks and review, refresh a stale one, comment on one, and safely audit/remove merged worktrees and branches
-- `full-stop`, `full-send`, `codex-loop` — take a change to a pull request that is ready to merge (or merged), with a Codex review loop on the way
-- `diagnose` — find a bug's cause by first building a command that fails on it
-- `grill` — stress-test a plan in rounds of questions, each with a recommended answer
-- `retro` — after a session, propose fixes to the project's instructions and checks
+`start` opens a session from the bank, `brief` says where a running one stands, `update-memory` refreshes the bank, and `setup` fills a blank one. Your list of available skills shows these and any others this project has.
 
 ## Ground rules
 

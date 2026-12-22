@@ -10,16 +10,22 @@
 #   status                      Where the change stands. Changes nothing.
 #   start                       Begin the next round. Refused when the budget is spent,
 #                               the last round was not ended, or the gate has passed.
+#         [--after-pass]        full-send and full-stop only: spend a round the budget still
+#                               has on fixes made to the pull request after the gate passed.
 #   finding ID SEV STATE TEXT   Record or update one finding.
 #                               SEV: high | medium | low
 #                               STATE: open | fixed | disputed | declined
 #   end                         End the round and print what happens next.
+#   void                        Take back a round whose reviewer gave no usable answer (an
+#                               error, a timeout, an empty reply). It approves nothing.
 #   extend [--user-said TEXT]   Raise the budget by one round. Going from 2 to 3 needs no
 #                               text when a HIGH finding is still open or disputed (security,
 #                               auth or data loss). Anything else needs the user's own words.
 #                               An extend made after a round ended also lifts the
-#                               not-converging stop for the next round.
-#   close                       The change is committed or dropped: put the ledger away.
+#                               not-converging stop for the next round, and with the
+#                               user's words it allows one more round after a pass.
+#   close                       The change is finished: committed, or its pull request merged
+#                               or closed, or dropped. Put the ledger away.
 #   path                        Print the ledger file's path.
 #
 # --change names the change. Without it the change is the current branch, so
@@ -33,8 +39,9 @@ export LC_ALL=C
 BUDGET_DEFAULT=2
 BUDGET_AUTO_MAX=3
 tab="$(printf '\t')"
+closing="Run close after the commit or, when it goes to a pull request, only once that is merged or closed."
 
-usage() { sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 refuse() { printf 'REFUSED: %s\n' "$1" >&2; exit 3; }
 
 change=""
@@ -81,9 +88,9 @@ show() {
   findings | awk -F'\t' '{printf "  %s [%s] %s: %s\n", $2, $3, $4, $6}'
   if [ "$r" -eq 0 ]; then printf 'GATE: not reviewed yet. Next: start\n'
   elif [ "$r" -gt "$e" ]; then printf 'GATE: round %s is running. Record its findings, then: end\n' "$r"
-  elif [ "$o" -eq 0 ] && [ "$(open_at_end "$r")" -eq 0 ]; then printf 'GATE: passed. Commit, list the declined findings as follow-ups, then: close\n'
-  elif [ "$o" -eq 0 ] && [ "$r" -lt "$b" ]; then printf 'GATE: fixes recorded, not yet seen by the reviewer. If a fix changed behavior: start (one confirm round). If the fixes touched only comments, docs or formatting: commit, then: close\n'
-  elif [ "$o" -eq 0 ]; then printf 'GATE: passed, with fixes made after the last round that no reviewer saw. Say so where you report the review. Commit, then: close\n'
+  elif [ "$o" -eq 0 ] && [ "$(open_at_end "$r")" -eq 0 ] && ! extended; then printf 'GATE: passed. It may be committed. List the declined findings as follow-ups. %s\n' "$closing"
+  elif [ "$o" -eq 0 ] && [ "$r" -lt "$b" ]; then printf 'GATE: fixes recorded, not yet seen by the reviewer. If a fix changed behavior: start (one confirm round). If the fixes touched only comments, docs or formatting, it may be committed. %s\n' "$closing"
+  elif [ "$o" -eq 0 ]; then printf 'GATE: passed, with fixes made after the last round that no reviewer saw. Say so where you report the review. It may be committed. %s\n' "$closing"
   elif [ "$r" -lt "$b" ] && may_continue "$r"; then printf 'GATE: open. Fix what you verified, run the checks, then: start\n'
   else printf 'GATE: no rounds left. Fix what you verified and prove it with the checks. Anything still blocking goes to the user.\n'
   fi
@@ -109,7 +116,7 @@ case "$cmd" in
     init
     r="$(rounds)"; e="$(ended)"; b="$(budget)"
     [ "$r" -eq "$e" ] || refuse "round $r was started and not ended; record its findings and run: end"
-    if [ "$r" -gt 0 ] && [ "$(open_at_end "$r")" -eq 0 ]; then refuse "the gate has passed for this change; a fix or a new commit does not reopen it. For new work, run: close"; fi
+    if [ "$r" -gt 0 ] && [ "$(open_at_end "$r")" -eq 0 ] && ! extended && [ "${1:-}" != "--after-pass" ]; then refuse "the gate has passed for this change; a fix or a new commit does not reopen it. For new work, run: close"; fi
     [ "$r" -lt "$b" ] || refuse "the budget of $b rounds is spent for '$change'. No more reviews: fix what you verified, prove it with the checks, and take anything still blocking to the user"
     may_continue "$r" || refuse "round $r ended with as many blocking findings as round $((r - 1)), so another round will not settle it. Take the open findings to the user"
     printf 'round\t%s\tstart\t%s\t\n' "$((r + 1))" "$(now)" >>"$ledger"
@@ -131,7 +138,7 @@ case "$cmd" in
     o="$(blocking)"
     printf 'round\t%s\tend\t%s\t%s\n' "$r" "$(now)" "$o" >>"$ledger"
     if [ "$o" -eq 0 ]; then
-      printf 'RESULT: pass. Nothing blocking after round %s. Commit, list the declined findings as follow-ups, then: close\n' "$r"
+      printf 'RESULT: pass. Nothing blocking after round %s. It may be committed. List the declined findings as follow-ups. %s\n' "$r" "$closing"
     elif [ "$r" -lt "$b" ] && converging "$r"; then
       printf 'RESULT: continue. %s blocking. Fix what you verified, run the checks, mark each one, then start round %s (changed lines and open findings only).\n' "$o" "$((r + 1))"
     elif [ "$r" -lt "$b" ]; then
@@ -139,6 +146,14 @@ case "$cmd" in
     else
       printf 'RESULT: final. %s blocking and the budget of %s rounds is spent. No more rounds: fix what you verified, prove it with the checks, mark each one fixed. Anything still open or disputed goes to the user.\n' "$o" "$b"
     fi ;;
+  void)
+    [ -f "$ledger" ] || refuse "no round has started; run: start"
+    r="$(rounds)"
+    [ "$r" -gt "$(ended)" ] || refuse "no round is running"
+    [ "$(awk -F'\t' 'END {print $1, $3}' "$ledger")" = "round start" ] || refuse "round $r already has findings, so its reviewer did answer; run: end"
+    sed '$d' "$ledger" >"$ledger.new"
+    mv "$ledger.new" "$ledger"
+    printf 'VOID: round %s did not count. Nothing was reviewed or approved.\n' "$r" ;;
   extend)
     [ -f "$ledger" ] || refuse "no round has started; run: start"
     b="$(budget)"; said=""

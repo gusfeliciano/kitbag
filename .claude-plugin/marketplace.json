@@ -1,12 +1,43 @@
 {
   "name": "kitbag",
-  "description": "Kitbag: a project memory bank for Claude Code, with the workflows that read and update it.",
+  "description": "Kitbag: a project memory bank for Claude Code, and an optional pack for planning, review and pull requests.",
   "owner": { "name": "Gus Feliciano" },
   "plugins": [
     {
       "name": "kitbag",
       "source": "./",
-      "description": "A project memory bank for Claude Code, with the workflows that read and update it."
+      "strict": false,
+      "version": "0.13.0",
+      "description": "A project memory bank for Claude Code, with the workflows that set it up, read it and update it.",
+      "author": { "name": "Gus Feliciano" },
+      "license": "MIT",
+      "repository": "https://github.com/gusfeliciano/kitbag",
+      "skills": [
+        "./skills/start",
+        "./skills/brief",
+        "./skills/update-memory",
+        "./skills/setup"
+      ]
+    },
+    {
+      "name": "kitbag-delivery",
+      "source": "./",
+      "strict": false,
+      "version": "0.13.0",
+      "description": "Optional pack for Kitbag: plan a task, review it, open and watch the pull request, and clean up after.",
+      "author": { "name": "Gus Feliciano" },
+      "license": "MIT",
+      "repository": "https://github.com/gusfeliciano/kitbag",
+      "skills": [
+        "./skills/breakdown",
+        "./skills/ask-codex",
+        "./skills/review",
+        "./skills/file-pr",
+        "./skills/babysit-pr",
+        "./skills/cleanup-worktrees",
+        "./skills/full-stop",
+        "./skills/full-send"
+      ]
     }
   ]
 }

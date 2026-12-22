@@ -28,19 +28,26 @@ There are two ways to use it: as a plugin, or copied into a project. The same fi
 | | Plugin | Copied into the project |
 |---|---|---|
 | Install | Once per machine | Once per project |
-| Updates | One update reaches every project | Per project, by running setup again |
+| Updates | One update reaches every project | Per project, by deleting Kitbag's folders and running setup again |
 | Works from a plain clone, with nothing installed | No | Yes |
-| What you type | `/kitbag:start` | `/start` |
+| What you type | `/kitbag:start`, `/kitbag-delivery:review` | `/start`, `/review` |
 
 ### As a plugin
 
-In Claude Code:
+In a terminal:
 
-```text
-/plugin install kitbag --marketplace gusfeliciano/kitbag
+```bash
+claude plugin marketplace add gusfeliciano/kitbag
+claude plugin install kitbag@kitbag
 ```
 
-The plugin brings the workflows only. In a project with no memory bank yet, run `/kitbag:start`: it asks whether the project is for work or personal, lists the blank files it would create (the bank, `.rules` and `AGENTS.md`) and waits for your yes. In a work project it also offers permission rules that make Claude Code ask before every push, pull request and merge.
+That is the memory bank. To add the optional delivery pack (planning, review and pull requests):
+
+```bash
+claude plugin install kitbag-delivery@kitbag
+```
+
+Then open a new session. The plugins bring the workflows only. In a project with no memory bank yet, run `/kitbag:start`: it asks whether the project is for work or personal, lists the blank files it would create (the bank, `.rules` and `AGENTS.md`) and waits for your yes. In a work project it also offers permission rules that make Claude Code ask before every push, pull request and merge.
 
 ### Copied into a project, no plugin
 
@@ -56,15 +63,15 @@ If the source is a URL, clone it fresh into a temporary folder outside this proj
 Look first and change nothing. Never replace, merge or edit an existing memory-bank/ file, .rules, AGENTS.md, CLAUDE.md or workflow: report those and leave them as they are. Do not run scripts from the source, edit .gitignore, commit or push. Show me every path you would create and whether Git will see it, and wait for my yes before writing anything. If SETUP.md offers permission rules, show them as a diff and wait for a separate yes.
 ```
 
-The agent follows [SETUP.md](SETUP.md): it asks which optional groups you want and whether the project is for work or personal, warns you if the repository is public, shows every file it would create, waits for your yes, and never replaces a file you already have. Then open a new session and run `/start`.
+The agent follows [SETUP.md](SETUP.md): it asks whether you want the optional delivery pack and whether the project is for work or personal, warns you if the repository is public, shows every file it would create, waits for your yes, and never replaces a file you already have. Then open a new session and run `/start`.
 
-To update later, or to add a group, paste the same prompt again. Unchanged files are reported as the same, and changed ones are shown as differences for you to decide.
+To add the delivery pack later, paste the same prompt again. To update to a newer version, delete Kitbag's folders under `.claude/skills/` first, `_shared` included, after checking that you have not edited them: setup never replaces a file that differs.
 
 ## What you need
 
 - [Claude Code](https://claude.com/claude-code).
-- For the pull-request and hands-off workflows: the GitHub command-line tool `gh`.
-- For `ask-codex` and `codex-loop`: the Codex command-line tool. The hands-off workflows use it when it is there; without it, a fresh Claude session reviews the change and `full-send` leaves the merge to you.
+- For the delivery pack's pull-request workflows: the GitHub command-line tool `gh`. `babysit-pr` also needs `python3`.
+- For `ask-codex` and the loop in `review`: the Codex command-line tool. The hands-off workflows use it when it is there; without it, a fresh Claude session reviews the change and `full-send` leaves the merge to you.
 
 Everything else is plain Markdown.
 
@@ -78,48 +85,33 @@ Everything else is plain Markdown.
 
 The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who can read the repository can read them. Setup warns you if the repository is public.
 
-**Workflows:**
+**The memory bank** (always there):
 
 | Workflow | What it does |
 |---|---|
-| `start` | Reads the bank, shows a status dashboard with what is waiting on you first, and asks where to pick up. `start quick` gives the short version. A blank bank routes to guided setup. |
+| `start` | Reads the bank, shows a status dashboard with what is waiting on you first, and asks where to pick up. `start quick` gives the short version. A blank bank routes to `setup`. |
 | `brief` | Says in plain words where a running session stands: done, not done, not checked, and what is waiting on you. `brief short` is three lines. |
 | `update-memory` | Proposes updates to the bank from the session's work. Shows the diffs and waits before writing. |
-| `discover` | Fills a blank bank from a rough idea, by asking a few questions. |
-| `from-prd` | Fills a blank bank from an existing PRD, brief or spec. |
-| `init-memory` | Fills a blank bank by reading an existing codebase. |
+| `setup` | Creates a blank bank, then fills it from a rough idea, an existing PRD or spec, or the code you already have. Shows its proposals first. |
 
-**More workflows** (always part of the plugin; optional groups when copied into a project):
+**The delivery pack** (optional):
 
-| Group | Workflow | What it does |
-|---|---|---|
-| Planning and review | `breakdown` | Breaks a task into steps before any editing. |
-| | `review` | Reviews the current branch or diff. |
-| | `review-gate` | Runs a required review by another model in two rounds at most, counted in a file, and says what happens when they run out. |
-| | `preflight` | Runs a pre-merge readiness checklist and asks for proof the change works. |
-| | `security-check` | A light security pass on the current change. |
-| | `ask-codex` | Asks the Codex command-line tool for a second opinion. |
-| Writing | `polish` | Rewrites prose so a reader gets the facts faster. Proposes; never writes. |
-| Verification | `verify-map` | Records how to verify a feature by hand, and what was seen last time. |
-| Pull requests | `file-pr` | Opens a pull request that starts with the problem. |
-| | `babysit-pr` | Watches a pull request through checks and review, and fixes real findings. |
-| | `modernize-pr` | Decides whether a stale pull request should be refreshed, reworked or closed. |
-| | `pr-comment` | Rules for any comment posted on your behalf. |
-| | `cleanup-worktrees` | Audits linked worktrees and local branches against GitHub PR merge state and cleanliness, removing only approved safe items. |
-| Hands-off | `full-stop` | Finishes a change, proves it, gets it reviewed, files the pull request, watches it, and stops when it is ready for you to merge. |
-| | `full-send` | The same, and merges once everything passes. Only you can start it. |
-| | `codex-loop` | Reviews a change with the Codex command-line tool in rounds until both agree, or the round budget runs out. |
-| Debugging and reflection | `diagnose` | Builds a fast command that fails on the bug before guessing at causes, then narrows, fixes and keeps the test. |
-| | `grill` | Interviews you about a plan in rounds, each question with a recommended answer. |
-| | `retro` | After a session, proposes fixes to the project's instructions and checks. Only you can start it. |
-
-The pull-request and hands-off workflows need the GitHub command-line tool `gh`. `codex-loop` needs the Codex command-line tool. The two hands-off workflows use it when it is there, and otherwise have a fresh Claude session review the change; `full-send` then stops before merging.
+| Workflow | What it does |
+|---|---|
+| `breakdown` | Breaks a task into steps before any editing. |
+| `ask-codex` | Asks the Codex command-line tool for a second opinion. |
+| `review` | Reviews the current branch or diff in one pass. `review security` is a light security pass, `review ready` is a pre-merge checklist that asks for proof the change works, and `review loop` goes back and forth with Codex, two rounds at most, counted in a file. |
+| `file-pr` | Opens a pull request that starts with the problem. |
+| `babysit-pr` | Watches a pull request through checks and review, and fixes real findings. |
+| `cleanup-worktrees` | Audits linked worktrees and local branches against GitHub PR merge state and cleanliness, removing only approved safe items. |
+| `full-stop` | Finishes a change, proves it, gets it reviewed, files the pull request, watches it, and stops when it is ready for you to merge. |
+| `full-send` | Experimental. The same, and merges once everything passes. Only you can start it. |
 
 ## Already have a memory bank?
 
 Kitbag works with the bank you have. Setup never replaces, merges or edits an existing `memory-bank/` file, `.rules`, `AGENTS.md` or `CLAUDE.md`: it reports them and leaves them as they are. `start` reads the seven files by name, so a bank with the same file names works as it is, and any file it cannot find is reported as missing, not invented.
 
-If the project already has a command or workflow with the same name as one of Kitbag's, such as its own `start`, setup stops and names the file. Nothing is deleted or disabled for you. Rename or remove yours, or keep it and use the plugin, whose commands carry the `/kitbag:` prefix and so cannot clash.
+If the project already has a command or workflow with the same name as one of Kitbag's, such as its own `start`, setup stops and names the file. Nothing is deleted or disabled for you. Rename or remove yours, or keep it and use the plugin, whose commands carry a `/kitbag:` or `/kitbag-delivery:` prefix and so cannot clash.
 
 ## Several projects in one folder
 
@@ -130,19 +122,49 @@ One bank per repository, at its top folder.
 
 There is no view across projects yet.
 
+## Coming from 0.12 or earlier
+
+Version 0.13 went from 25 workflows to 12. Your memory bank, `.rules` and `AGENTS.md` are not affected.
+
+| Before | Now |
+|---|---|
+| `discover`, `from-prd`, `init-memory` | `setup` |
+| `security-check` | `review security` |
+| `preflight` | `review ready` |
+| `review-gate`, `codex-loop` | `review loop`. One budget: two rounds, and a third only for a serious security, sign-in or data-loss problem that is still open. |
+| `ask-codex` in a loop | `review loop plan <file>` |
+| `pr-comment` | Built into `file-pr` and `babysit-pr`. Ask for a comment in plain words. |
+| `diagnose`, `grill`, `retro` | Removed. The originals are in [mattpocock/skills](https://github.com/mattpocock/skills). |
+| `modernize-pr` | Removed. The original is in [tstack](https://github.com/t3dotgg/tstack). |
+| `polish`, `verify-map` | Removed. Still in [version 0.11.0](https://github.com/gusfeliciano/kitbag/tree/v0.11.0/skills). |
+
+**Plugin:** `kitbag` now holds the memory bank only, so add the pack to keep the rest:
+
+```bash
+claude plugin marketplace update kitbag
+claude plugin update kitbag@kitbag
+claude plugin install kitbag-delivery@kitbag
+```
+
+If you installed `kitbag` for one project instead of for yourself, run the last two commands in that project and add the same `--scope project` or `--scope local` to both.
+
+**Copied in:** nothing changes until you act. Check that you have not edited Kitbag's folders under `.claude/skills/`, delete them, `_shared` included, and paste the setup prompt again. If you keep `modernize-pr`, keep `pr-comment` too and choose the delivery pack.
+
+Either way, setup does not edit your `AGENTS.md` or `.rules`. If they name an old workflow, change it to the new name.
+
 ## Remove it
 
-- **Plugin:** `/plugin uninstall kitbag`.
+- **Plugin:** `claude plugin uninstall kitbag-delivery`, then `claude plugin uninstall kitbag`.
 - **Copied in:** delete the workflow folders setup created under `.claude/skills/`, including `_shared`.
 
 Either way, `memory-bank/`, `.rules` and `AGENTS.md` are yours and stay where they are.
 
 ## Credits
 
-Several workflows are adapted from other people's work, under the MIT license. Each folder carries the original license file.
+Several workflows are adapted from other people's work, under the MIT license. Each folder that holds adapted text carries the original license file.
 
-- [tstack](https://github.com/t3dotgg/tstack) by Theo Browne: `full-send`, `full-stop`, `codex-loop` (from `sol-loop`), `file-pr`, `babysit-pr` (with its `pr-wait` script, unchanged), `modernize-pr`, `pr-comment`.
-- [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock: `diagnose`, `grill`, `retro`, and the evidence and merge-danger sections of `file-pr`.
+- [tstack](https://github.com/t3dotgg/tstack) by Theo Browne: `full-send`, `full-stop`, parts of `review`'s loop (from `sol-loop`), `file-pr`, `babysit-pr` (with its `pr-wait` script, unchanged), and the rules for GitHub comments.
+- [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock: the evidence and merge-danger sections of `file-pr`.
 
 ## Status
 

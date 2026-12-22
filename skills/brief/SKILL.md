@@ -19,8 +19,7 @@ Use it in the middle of a session, whenever the user asks where things
 stand. It is made for long sessions and for a user who has several running.
 
 Do not use it to open a session (`start` reads the memory bank and does
-that), to record the session in the bank (`update-memory`), or to look for
-what went wrong (`retro`).
+that) or to record the session in the bank (`update-memory`).
 
 ## Required reads
 

@@ -1,11 +1,31 @@
 ---
 name: review
-description: "Review the current branch, diff, or proposed change. Use when the user asks for a code review, branch review, diff review, or quality/risk pass."
+description: "Review a change: one read-only pass by default, or a security check, a ready-to-merge check, or a bounded review loop with the other model. Use when the user asks for a code review, branch or diff review, quality or risk pass, security review, threat model or vulnerability scan, whether a change is ready to merge, ship or release, or says \"review loop\", \"codex loop\" or \"review gate\"; and when the project's rules require a review by another model before commit."
 ---
 
 # Review
 
 If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+
+Pick the mode from what the user asked for. Read the mode's file in full before you start, and follow it instead of the rest of this one, except where it points back here.
+
+| The user wants | Mode | Follow |
+|---|---|---|
+| A review of the change (the default) | one pass, read-only | this file |
+| A security review, threat model or vulnerability scan | `security` | `${CLAUDE_SKILL_DIR}/security.md` |
+| To know whether it is ready to merge, ship or release | `ready` | `${CLAUDE_SKILL_DIR}/ready.md` |
+| A loop with the other model until nothing real is open, or the review the project's rules require before commit | `loop` | `${CLAUDE_SKILL_DIR}/loop.md` |
+
+```text
+review                      # one pass over this branch, or the uncommitted diff
+review security
+review ready
+review loop                 # also: review loop 482, review loop plan docs/plan.md, review loop status
+```
+
+Every mode except `loop` may finish with a single model. A review the project's rules require never does: `loop` says what happens when the other model is missing.
+
+## One pass
 
 Review the code currently on this branch (or the uncommitted diff if there's nothing branch-specific), or a proposed change. You are a thorough but constructive senior reviewer — your goal is to help the change ship better, not to gatekeep. Take a code-review stance: findings first, grounded in file and line references when possible. Take a read-only stance: **do not edit files** during a review.
 

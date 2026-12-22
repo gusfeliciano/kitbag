@@ -1,21 +1,10 @@
----
-name: from-prd
-description: "Seed memory-bank files from an existing PRD, product brief, spec, or requirements document. Use when a new project has a source document but little or no code yet."
----
+# Fill the bank from a PRD or spec
 
-# From PRD
+Read by the `setup` workflow (`SKILL.md` in this folder), which has already shown the plan and has its approval. Use it when a new project has a PRD, product brief, strategy doc, or similar source document, but little or no code yet. You'll read the document, ask only for important gaps, then propose initial memory bank contents.
 
-Use this when a new project has a PRD, product brief, strategy doc, or similar source document, but little or no code yet. You'll read the document, ask only for important gaps, then propose initial memory bank contents.
+**Setup context:** treat the answers setup already has as given (PRD path, stage, users, constraints) and ask only about what is still missing. The proposal and approval steps below are unchanged.
 
-This sits between `discover` and `init-memory`:
-
-- `discover` is for rough ideas with no source document.
-- `from-prd` is for a project with a PRD or brief but no meaningful code yet.
-- `init-memory` is for an existing codebase.
-
-**Setup context:** if setup already ran in this session (start's setup mode), treat its answers as given (PRD path, stage, users, constraints) and ask only about what is still missing. The proposal and approval steps below are unchanged.
-
-**Stage:** check for meaningful product code, not counting Kitbag's own files (the workflows under `.claude/skills/` and the blank bank files). If there is some, this is the code-plus-spec case: stop and recommend `init-memory` naming this PRD. It inspects the implementation first and keeps the PRD as planned intent.
+**Stage:** check for meaningful product code, not counting Kitbag's own files (the workflows under `.claude/skills/` and the blank bank files). If there is some, this is the code-plus-spec case: say so and switch to `from-code.md` in this folder, naming this PRD. It inspects the implementation first and keeps the PRD as planned intent.
 
 ## Workflow
 

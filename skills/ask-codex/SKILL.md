@@ -1,6 +1,6 @@
 ---
 name: ask-codex
-description: "Ask Codex CLI for an independent second opinion while working in Claude Code. Use when the user wants Codex to review a plan, architecture decision, PRD interpretation, implementation approach, or risk assessment. Supports optional bounded loop mode when explicitly requested."
+description: "Ask Codex CLI for an independent second opinion while working in Claude Code. Use when the user wants Codex to review a plan, architecture decision, PRD interpretation, implementation approach, or risk assessment."
 ---
 
 # /ask-codex
@@ -20,7 +20,7 @@ It is written for Claude Code, where Codex is the other model. If you are runnin
 - Do not pass secrets, credentials, private production data, or sensitive customer data into the prompt.
 - Follow `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`.
 
-## Default: Single-Pass Review
+## Workflow
 
 1. Identify the artifact to review:
    - A plan from the current conversation
@@ -78,37 +78,9 @@ It is written for Claude Code, where Codex is the other model. If you are runnin
    - Questions to ask before proceeding
 6. Stop and wait for the user.
 
-## Advanced: Bounded Loop
+## More than one round
 
-Use loop mode only when the user explicitly asks for a loop, debate, back-and-forth, or "have Claude and Codex work it out."
-
-Rules:
-
-- Maximum 2 rounds by default.
-- Maximum 3 rounds if the user explicitly asks, or without asking when a HIGH security, auth, data-loss or concurrency finding is still open with evidence after round 2; say so in the synthesis. Never more than 3.
-- A timeout, an error, or no reply from Codex is not approval, and neither is reaching the cap.
-- No file edits during the loop.
-- Each round must get shorter and more specific.
-- Stop early when the remaining disagreement is a product judgment, user preference, or low-impact implementation detail.
-- Never ask Codex to call Claude back. The current Claude session owns the loop.
-
-Loop structure:
-
-1. Round 1: Ask Codex for broad critique.
-2. Claude summarizes what it accepts, rejects, and wants challenged, as a findings ledger: a stable id per finding (F1, F2, …) with its outcome — fixed, disputed with evidence, or declined as a follow-up ("Findings ledger" in `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`).
-3. Round 2: Ask Codex only about unresolved disagreements or high-risk gaps. Send the ledger plus only the changed parts, and ask Codex to mark each id resolved or still open.
-4. Produce final synthesis:
-
-   ```text
-   FINAL SYNTHESIS:
-   - What both agents agree on
-   - What changed in the plan
-   - Remaining disagreements
-   - User decisions needed
-   - Recommended next step
-   ```
-
-Then stop and wait.
+This workflow asks once. When the user wants a debate, a back-and-forth or a loop, use the `review` workflow's loop mode (`${CLAUDE_SKILL_DIR}/../review/loop.md`), which counts the rounds. That loop may revise a plan file between rounds. For a debate, or a plan that is only in the conversation, write and edit no project file unless the user says so: the loop has a way to keep it all in the conversation.
 
 ## Fallback
 

@@ -1,6 +1,6 @@
 ---
 name: full-send
-description: "Finish the current work end to end without supervision: complete the change, prove it, review it (with Codex when it is available), file the PR, see it through CI and review, and merge it. Started only by the user, with the full-send slash command."
+description: "Finish the current work end to end without supervision: complete the change, prove it, review it (with the other model when it is available), file the PR, see it through CI and review, and merge it. Started only by the user, with the full-send slash command."
 disable-model-invocation: true
 ---
 
@@ -50,7 +50,7 @@ Do not use it when the user wants the PR left for them to merge: that is
    keeps the PR out of any merge queue, and never merges. If you are already
    running as `full-stop`, carry on.
 4. The workflows this one runs, each before its step:
-   `${CLAUDE_SKILL_DIR}/../codex-loop/SKILL.md`,
+   `${CLAUDE_SKILL_DIR}/../review/loop.md`,
    `${CLAUDE_SKILL_DIR}/../file-pr/SKILL.md`, and
    `${CLAUDE_SKILL_DIR}/../babysit-pr/SKILL.md`.
 
@@ -88,20 +88,22 @@ one appears.
    smallest change that works. Fix the case that happened, not every case
    that could. If you are on the default branch, create a branch first.
 2. **Prove it.** Get proof for every change you made. See "Proof".
-3. **Get feedback.** Review the change with `codex-loop`
-   (`${CLAUDE_SKILL_DIR}/../codex-loop/SKILL.md`). A full send request is
-   the request to push that `codex-loop` asks for. If Codex is missing,
+3. **Get feedback.** Review the change with the `review` workflow's loop mode
+   (`${CLAUDE_SKILL_DIR}/../review/loop.md`). A full send request is the
+   request to commit and push that it asks for. If the other model is missing,
    not signed in or blocked, or the repository's rules turn it off, run the
-   same loop with a fresh subagent in Codex's place: `codex-loop`'s scope,
-   briefs, ledger, budget and answers to findings, and its read-only
-   instruction. Give the subagent the diff, the intent and the check
-   results, not your reasoning, and start a new one for every round. This
-   is a same-model review: call it that wherever you report it, and in the
-   PR description write `Reviewed with a same-model loop: <N> rounds.
-   Codex was not used.` Then run the rest of this task as `full-stop`
+   same loop with a fresh subagent in its place: the loop's scope, briefs,
+   ledger, budget and answers to findings, and its read-only instruction. Give
+   the subagent the diff, the intent and the check results, not your
+   reasoning, and start a new one for every round. This is a same-model
+   review: call it that wherever you report it, and in the PR description
+   write `Reviewed with a same-model loop: <N> rounds. <Codex | Claude> was
+   not used.` It does not meet a project rule that requires a review by
+   another model: ask the user to waive that rule before you commit. Then run
+   the rest of this task as `full-stop`
    (`${CLAUDE_SKILL_DIR}/../full-stop/SKILL.md`), ending with its report:
-   never merge on a same-model review. If your harness cannot start a subagent, the review
-   did not happen: ask the user. Never skip the review.
+   never merge on a same-model review. If your harness cannot start a
+   subagent, the review did not happen: ask the user. Never skip the review.
 4. **File the PR.** Commit this task's changes first, following the
    repository's commit rules, and leave unrelated changes alone. Rebase onto
    the latest base branch: the open PR's base if there is one, otherwise the
@@ -118,12 +120,17 @@ one appears.
    merge: the merge is step 6, under this workflow's own gate. Fix real
    findings and CI failures. Get proof for each fix before you push it.
    After a rebase with meaningful conflict fixes, or any fix that changes
-   behavior, prove the result again and run one more review round, with
-   the same reviewer, on the final diff.
+   behavior, prove the result again. It belongs to the same review budget, so
+   leave the ledger open. If a round is left, spend it on what changed since
+   the last one, with the same reviewer: `review-ledger start --after-pass`.
+   If none is left, or behavior changes again after it, no reviewer has seen
+   the final diff: finish as `full-stop`
+   (`${CLAUDE_SKILL_DIR}/../full-stop/SKILL.md`), and never merge.
 6. **Merge** when the merge gate passes, never after a same-model review
    (step 3), pinned to the commit you checked:
    `gh pr merge <pr> --match-head-commit <sha>` with the method the
-   repository uses.
+   repository uses. Then put the ledger away: `review-ledger --change <branch>
+   close`.
 7. **Report** in your final message. See "Output contract". If this session ran
    inside a linked Git worktree (not the primary checkout), list its path and
    branch under `FOLLOW-UPS` as ready to remove via `/cleanup-worktrees` (never
@@ -159,8 +166,9 @@ confidence. Ask the user.
 Full confidence means all of these are true on the latest commit:
 
 - Your proof covers every change in the diff.
-- The last review approval, from `codex-loop` or the same-model loop,
-  covers the behavior in the final diff.
+- The review ended as `passed`, the reviewer's own last verdict is APPROVE,
+  and it covers the behavior in the final diff. A round budget that ran out,
+  or a fix no reviewer saw, is not approval.
 - Required checks are green.
 - Review bots have finished, and each finding is fixed or dismissed with a
   written reason.
@@ -193,8 +201,10 @@ recommendation first.
 Ask only when you cannot continue alone:
 
 - You cannot prove the change.
-- No review could run, neither Codex nor a subagent, or it ended stuck with
-  a blocker or should still open.
+- The project's rules require a review by another model, and only a same-model
+  review could run.
+- No review could run, neither the other model nor a subagent, or it ended as
+  "needs the user".
 - The merge gate cannot pass, and you cannot fix that yourself.
 - The next step is outside the grant above: deleting data, touching
   production, changing things outside the repository, closing a PR, or
@@ -217,7 +227,7 @@ Your final message, after the merge:
 FULL-SEND: <merged | not merged, needs you> <PR URL>
 MERGE COMMIT: <sha> (<method>) | none
 PROOF: <what you observed, and the test methods used>
-REVIEW: <codex-loop | same-model loop (Codex not used: <why>)>: rounds, verdict, fixed and declined findings
+REVIEW: <loop with Codex | loop with Claude | same-model loop (the other model was not used: <why>)>: rounds, verdict, fixed and declined findings
 CHECKS: <required checks and their state on the merged head>
 DECISIONS: <each decision you made for the user, one per line> | none
 FOLLOW-UPS: <declined findings and anything left for later> | none
@@ -231,6 +241,6 @@ Stop before any work, and say so in a normal message, when the user did not
 start this workflow themselves with the slash command.
 
 Otherwise, stop only as "Asking the user" describes. The stop conditions of
-`codex-loop`, `file-pr`, and `babysit-pr` apply inside their steps: when one
+the review loop, `file-pr`, and `babysit-pr` apply inside their steps: when one
 of them says to stop and ask, ask with the question tool, not in a normal
 message.

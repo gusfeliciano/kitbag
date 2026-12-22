@@ -10,12 +10,10 @@ their CLIs. This is intentionally a thin workflow, not a full orchestrator.
 - A repository can turn Codex off: a line such as `- Codex: do not use in this repository.` in `.rules`, `AGENTS.md` or `CLAUDE.md`. Then treat Codex as unavailable even when it is installed: send it nothing, and say that the repository's rules turned it off.
 - Default to one read-only review.
 - Don't pin the secondary CLI's model or effort flags, and don't hardcode model names in prompts or docs — inherit that CLI's own defaults so upgrades flow through without leaving stale claims behind.
-- Use a loop only when the user explicitly asks for debate, back-and-forth, or a loop.
-- Cap loops at 2 rounds by default. "Review budget" below has the full rule for reviews a project requires.
-- Cap at 3 rounds when the user explicitly asks, or without asking when a HIGH security, auth, data-loss or concurrency finding is still open with evidence after round 2 (see "Findings ledger"). Never more than 3.
+- Use a loop only when the user asks for one or the project's rules require a review. "Review budget" below is the only budget, and the `review` workflow's loop mode keeps it.
 - The current agent owns synthesis and next steps.
 - Never ask the secondary CLI to call back into the primary CLI.
-- Do not edit files during the review loop.
+- Do not edit files while a reviewer is running.
 - Do not pass secrets, credentials, private production data, or sensitive customer data.
 
 ## Output contract
@@ -43,17 +41,6 @@ Blind generative touchpoints (a parallel code review, security pass, or bank
 audit) return the calling workflow's own findings format instead — there is
 nothing to agree or disagree with.
 
-Loop synthesis should end with:
-
-```text
-FINAL SYNTHESIS:
-- What both agents agree on
-- What changed in the plan
-- Remaining disagreements
-- User decisions needed
-- Recommended next step
-```
-
 ## Findings ledger
 
 When a review runs more than one round, the primary agent keeps a ledger so
@@ -67,8 +54,7 @@ each round builds on the last instead of starting over:
 - Later rounds send the ledger plus only the parts that changed, and ask the
   reviewer to mark each earlier id resolved or still open before adding new
   findings.
-- The loop synthesis carries the ledger: ids still open go under remaining
-  disagreements or user decisions.
+- The final report carries the ledger: ids still open go to the user.
 
 A loop ends on evidence, not on fatigue:
 
@@ -77,10 +63,7 @@ A loop ends on evidence, not on fatigue:
 - Never accept a finding just to end the loop.
 - If the review grew the change, cut first. Prefer fixes that delete or
   narrow code over fixes that add it.
-- A 3rd round needs the user's request, with one exception: inside a loop the
-  user asked for, when a HIGH security, auth, data-loss or concurrency finding
-  is still open with evidence after round 2, run one more round without
-  asking, and say so in the synthesis. Never more than 3 rounds.
+- The number of rounds is fixed by "Review budget" below.
 
 ## Severity
 
@@ -177,11 +160,9 @@ invocation**, and clean up explicitly afterwards. An `EXIT` trap is safe only
 when set in the same invocation that runs the CLI; set in an earlier call it
 fires before the CLI ever runs and deletes the prompt file.
 
-Which CLI am I running in? A workflow both CLIs load (`breakdown`, `review`,
-`security-check`, `update-memory`) uses only its own branch below and never
-calls its own CLI: in Claude Code the other model is Codex, in Codex it is
-Claude. `ask-codex` has no branch, because its direction is fixed:
-`ask-codex` (Claude Code only) always calls Codex.
+Which CLI am I running in? Every workflow uses only its own branch below and
+never calls its own CLI: in Claude Code the other model is Codex, in Codex it
+is Claude.
 
 Synchronous form (plan reviews — ask-codex, breakdown). Write the
 prompt file and run the CLI in one shell invocation:
@@ -211,7 +192,7 @@ prompt file and run the CLI in one shell invocation:
   rm -f "$PROMPT_FILE"
   ```
 
-Background form (parallel touchpoints — review, security-check): stdout of a
+Background form (parallel touchpoints — review): stdout of a
 bare `&` job is lost, so capture it to a second temp file and read that file
 at merge time. Only the launch line differs by branch:
 
@@ -272,10 +253,9 @@ codex review --commit <sha>  # a single commit
   `git diff --staged` instead.
 - Preflight with `codex review --help`, the same way `codex exec` is
   preflighted.
-- Kitbag's own `review` and `security-check` workflows keep the
-  prompt-file form — they need a custom checklist, a blind independent
-  pass, and their own output contract. `codex review` is the direct path
-  for ad-hoc diff reviews outside those workflows.
+- Kitbag's own `review` workflow keeps the prompt-file form — it needs a
+  custom checklist, a blind independent pass, and its own output contract.
+  `codex review` is the direct path for ad-hoc diff reviews outside it.
 - There is no local `claude review` twin (`claude ultrareview` exists but
   is a cloud-hosted multi-agent review, not a quick local gate); diff
   reviews in the reverse direction keep using
@@ -299,7 +279,7 @@ secondary-CLI touchpoint, follow these rules:
 - **Offered vs. default-on.** Ambient touchpoints (e.g. the bank audit in
   update-memory) are offers the user can decline. Default-on is reserved for
   explicitly invoked scrutiny rituals (a code review or security check the
-  user asked for) and the high-impact plan reviews recommended in `AGENTS.md`
+  user asked for) and the high-impact plan reviews recommended in `breakdown`
   — and even then it is opportunistic: bounded timeout, skip on trivial
   input, never wait indefinitely.
 - **Concentrate where self-grading is weakest.** Clean self-reviews, READY
@@ -319,12 +299,15 @@ secondary-CLI touchpoint, follow these rules:
 ## Review budget
 
 A required review ends. These numbers hold wherever a project makes review by
-another model a gate, and `review-gate` enforces them:
+another model a gate, and wherever a review runs in a loop. The `review`
+workflow's loop mode enforces them:
 
 - **One change, one budget.** The change is the work on a branch, or one plan
   file. A fix for a finding, a fix for a failed check or CI run, a new commit
   and a reworded plan all belong to the same change. None of them starts a new
-  review.
+  budget, and once the review has passed none of them starts another round. The
+  one exception: before an unattended merge, `full-send` and `full-stop` may
+  spend a round that is still left on fixes made to the pull request.
 - **Two rounds.** Round 1 reviews the whole change. Round 2 looks only at the
   lines the fixes changed and at disputed findings, and may not raise a new
   finding anywhere else. Fixes that touch only comments, docs or formatting
@@ -344,14 +327,11 @@ another model a gate, and `review-gate` enforces them:
   is still open or disputed goes to the user, with both sides. Never start
   another round, switch reviewers or open a new budget to get past this.
 - **The count lives in a file,** not in the session: a new reviewer run has no
-  memory, and a long session loses its own. `review-gate` keeps it under the
-  Git directory with its `review-ledger` script. An agent without the script
+  memory, and a long session loses its own. Loop mode keeps it under the Git
+  directory with its `review-ledger` script. An agent without the script
   keeps the same record by hand in `<git dir>/review-ledger/<branch>.tsv`: one
   line per round started and ended, one line per finding with its id, grade and
   outcome, and it reads that file before asking for any review.
-
-`codex-loop` keeps its own budget (3 rounds, 5 for the cases it names). When it
-has run on a change, its result is the gate's result: no gate rounds follow it.
 
 ## Optional preset: mandatory review gate
 
@@ -374,8 +354,8 @@ Review by another model is a mandatory gate, with a budget.
   case is wrong, or a security, auth or data-loss defect) or medium (a real bug
   users will hit). Everything else is listed as a follow-up and not fixed now.
 - Before asking for any review, read the review ledger for this branch and
-  write the round down first. Use the review-gate workflow's review-ledger
-  script if the project has it; otherwise keep <git dir>/review-ledger/<branch>.tsv
+  write the round down first. Use the review workflow's review-ledger script
+  if the project has it; otherwise keep <git dir>/review-ledger/<branch>.tsv
   by hand. If two rounds are recorded, do not ask for another.
 - When the rounds are spent: fix what you verified, prove it with the checks,
   commit, and say which fixes no reviewer saw. If a high or medium finding is

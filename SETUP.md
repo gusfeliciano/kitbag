@@ -9,7 +9,7 @@ Codex is not covered yet: the copied workflows are tested in Claude Code only.
 In the target, check:
 
 - Git status, and whether the target is a Git repository at all.
-- Whether a command file exists with the name of a workflow this setup would bring: `.claude/commands/<name>.md`, for every workflow in the core set and in each group the user chose (Step 3).
+- Whether a command file exists with the name of a workflow this setup would bring: `.claude/commands/<name>.md`, for every workflow in the core set, and in the delivery pack if the user chose it (Step 3).
 - Each path in the tables in Step 3.
 - Whether `.claude`, `.claude/skills`, `memory-bank`, or any other folder on the way to a target path is a symbolic link, and whether every target path, fully resolved, stays inside the project.
 - Instruction files: `AGENTS.md`, and any `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`, in the project or in a folder above it.
@@ -23,18 +23,13 @@ If any folder on the way to a target path is a symbolic link, or any target path
 
 ## Step 3. Build the plan
 
-**Choose what to copy.** The core set is always copied. The six groups below are optional: ask the user once which they want, unless they already said. If they have no preference, copy the core set only. A group whose folders already exist in the target counts as chosen.
+**Choose what to copy.** The core set is always copied. The delivery pack is optional: ask the user once whether they want it, unless they already said. If they have no preference, copy the core set only. If any of its workflows already exists in the target, the pack counts as chosen.
 
-| Group | Workflows | Needs |
-|---|---|---|
-| Planning and review | `breakdown`, `review`, `review-gate`, `preflight`, `security-check`, `ask-codex` | `ask-codex` needs the Codex command-line tool |
-| Writing | `polish` | nothing |
-| Verification | `verify-map` | an initialized memory bank |
-| Pull requests | `file-pr`, `babysit-pr`, `modernize-pr`, `pr-comment`, `cleanup-worktrees` | the GitHub command-line tool `gh`; `babysit-pr` also needs `python3` |
-| Hands-off | `full-send`, `full-stop`, `codex-loop` | the Pull requests group. The Codex command-line tool is optional: without it, a fresh Claude session reviews the change and `full-send` does not merge |
-| Debugging and reflection | `diagnose`, `grill`, `retro` | nothing |
+| Delivery pack | Needs |
+|---|---|
+| `breakdown`, `ask-codex`, `review`, `file-pr`, `babysit-pr`, `cleanup-worktrees`, `full-stop`, `full-send` | The GitHub command-line tool `gh` for the pull-request workflows; `babysit-pr` also needs `python3`. `ask-codex` needs the Codex command-line tool. For the others Codex is optional: without it, a fresh Claude session reviews the change and `full-send` does not merge |
 
-A group is copied whole or not at all, because its workflows call each other. Hands-off calls `file-pr` and `babysit-pr`, so choosing it also chooses Pull requests; if Pull requests cannot be created, Hands-off is not created either.
+The pack is copied whole or not at all, because its workflows call each other.
 
 **Choose the GitHub mode.** Ask once whether this is a **work** or a **personal** project, unless the user already said or `AGENTS.md` already has a `Mode:` line under `## GitHub`. Suggest work when an organisation owns the repository or that is unknown, personal when a person owns it, and nothing when there is no GitHub remote (Step 1); it is only a suggestion. Work: agents never commit to or push the default branch. Personal: they do, when the user asks. Every other GitHub rule in `AGENTS.md` is the same in both. The answer sets the first line of the `## GitHub` section in `AGENTS.md`.
 
@@ -45,15 +40,13 @@ A group is copied whole or not at all, because its workflows call each other. Ha
 | `skills/start/` | `.claude/skills/start/` |
 | `skills/brief/` | `.claude/skills/brief/` |
 | `skills/update-memory/` | `.claude/skills/update-memory/` |
-| `skills/discover/` | `.claude/skills/discover/` |
-| `skills/from-prd/` | `.claude/skills/from-prd/` |
-| `skills/init-memory/` | `.claude/skills/init-memory/` |
+| `skills/setup/` | `.claude/skills/setup/` |
 | `skills/_shared/` | `.claude/skills/_shared/` |
 | `skills/_shared/templates/memory-bank/<each of the seven files>` | `memory-bank/<same name>` |
 | `skills/_shared/templates/dot-rules` | `.rules` |
 | `skills/_shared/templates/AGENTS.md` | `AGENTS.md` |
 
-**Chosen groups.** Each workflow in a chosen group adds one row: `skills/<name>/` to `.claude/skills/<name>/`, copied with everything inside it.
+**Delivery pack, if chosen.** Each of its workflows adds one row: `skills/<name>/` to `.claude/skills/<name>/`, copied with everything inside it.
 
 Give every target path one status:
 
@@ -65,10 +58,21 @@ Rules that have no exceptions:
 
 - A file under `memory-bank/`, `.rules`, or `AGENTS.md` that already exists is always **KEEP** or **SAME**. It is never replaced, merged, or edited by setup.
 - A workflow folder under `.claude/skills/` that already exists and differs is **KEEP**. Show what differs (`diff -r`), and say the user can replace it themselves after reviewing; setup does not.
-- The groups call workflows in the core set, such as `update-memory`. If the core set is blocked, no group is created either: a group is created only when every core workflow will be present afterwards, either already there and **SAME**, or **CREATE** in this same plan.
-- Each set is created whole or not at all. The core set is one set, and each group is one set. If any workflow folder in a set is **KEEP**, no workflow folder of that set is created: its workflows call each other, and a mixed set could call a file that is not there. Report the set as blocked, show what differs, and let the user decide. Other sets are not affected.
+- The delivery pack calls workflows in the core set, such as `update-memory`. If the core set is blocked, the pack is not created either: it is created only when every core workflow will be present afterwards, either already there and **SAME**, or **CREATE** in this same plan.
+- Each set is created whole or not at all. The core set is one set, and the delivery pack is one set. If any workflow folder in a set is **KEEP**, no workflow folder of that set is created: its workflows call each other, and a mixed set could call a file that is not there. Report the set as blocked, show what differs, and let the user decide. A blocked delivery pack does not block the core set.
 - The workflows depend on `.claude/skills/_shared/`. If that folder exists and differs, it is **KEEP**, and then no workflow folder is created either: say that the existing `_shared` folder does not match this version, show what differs, and stop for the user to decide. A workflow is only ever created next to a `_shared` folder that is **CREATE** or **SAME**.
 - Also compare by purpose, not only by name: if the project has its own session opener or memory updater under another name (in `.claude/skills/`, `.claude/commands/` or `.agents/skills/`), report it in the plan. Setup deletes and disables nothing.
+
+An older Kitbag copy: if the target holds Kitbag workflows from an earlier version, the rules above block the update, because `_shared` and most workflows differ. That is expected. Say it is an older copy, create nothing, and give the user these steps: check that none of Kitbag's own folders under `.claude/skills/` holds edits they want to keep; delete those folders, `_shared` included; run setup again. The bank, `.rules` and `AGENTS.md` stay. Name the exact folders: the ones in this file's tables that are really there. Setup deletes nothing.
+
+Version 0.13 merged or removed these. List any that is under `.claude/skills/` and came from Kitbag as **RETIRED**, with what replaces it:
+
+| Retired folder | Now |
+|---|---|
+| `discover`, `from-prd`, `init-memory` | `setup` |
+| `security-check`, `preflight`, `review-gate`, `codex-loop` | `review` |
+| `pr-comment` | `_shared/pr-comment.md`, used by `file-pr` and `babysit-pr` |
+| `diagnose`, `grill`, `retro`, `modernize-pr`, `polish`, `verify-map` | nothing. The user may keep these; `modernize-pr` also needs the old `pr-comment` folder and the delivery pack |
 
 Memory bank visibility:
 
@@ -77,7 +81,8 @@ Memory bank visibility:
 
 Instruction files:
 
-- If `AGENTS.md` exists, it is **KEEP**. Show the template's "Available workflows" section, and its "GitHub" section with the chosen mode unless the file already has a `## GitHub` section, and suggest the user add them themselves if they want them.
+- If `AGENTS.md`, `.rules` or a `CLAUDE.md` names a retired workflow, list those lines and what each should name now, for the user to change. Setup does not edit them.
+- If `AGENTS.md` exists, it is **KEEP**. Show the template's "Kitbag workflows" section, and its "GitHub" section with the chosen mode unless the file already has a `## GitHub` section, and suggest the user add them themselves if they want them.
 - If a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` exists, in the project or in a folder above it, Claude Code reads that file instead of `AGENTS.md`. Leave it as it is. For one inside the project, propose in the plan one added line for the user to approve separately: an import that makes Claude Code load `AGENTS.md` every session, `@AGENTS.md` in a file at the project root or `@../AGENTS.md` in `.claude/CLAUDE.md`. Show it as a diff. If the file already imports `AGENTS.md`, propose nothing; if it has the older line `Read AGENTS.md at the start of every session.`, propose replacing that line with the import. For one above the project, only tell the user: an import there would point at the wrong folder, so suggest setting **Project instructions** to `claude-md-and-agents-md` in `/config`, which loads both files. Never edit a file outside the project. Never create a `CLAUDE.md`.
 
 Permission rules (offered separately):
@@ -96,7 +101,7 @@ If every path is **SAME** or **KEEP**, say there is nothing to create and stop.
 
 ## Step 5. Create only what was approved
 
-- Copy each **CREATE** path. Create parent folders as needed. In a new `AGENTS.md`, set the first line of the `## GitHub` section to the chosen mode, as the comment under that section shows; copy everything else as it is. Keep `rotate-check.sh`, `review-gate/scripts/review-ledger`, `babysit-pr/scripts/pr-wait` and `diagnose/scripts/hitl-loop.template.sh` executable, and do not edit `pr-wait`.
+- Copy each **CREATE** path. Create parent folders as needed. In a new `AGENTS.md`, set the first line of the `## GitHub` section to the chosen mode, as the comment under that section shows; copy everything else as it is. Keep `rotate-check.sh`, `review/scripts/review-ledger` and `babysit-pr/scripts/pr-wait` executable, and do not edit `pr-wait`.
 - Touch nothing else. Do not edit `.gitignore`, Git settings, or any existing file, unless the user approved the one-line `CLAUDE.md` change or the permission rules in Step 3.
 - Do not commit or push.
 
@@ -105,6 +110,6 @@ If every path is **SAME** or **KEEP**, say there is nothing to create and stop.
 List what was created. Then say:
 
 - Claude Code finds new workflows when a session starts, so **open a new session** in this project.
-- In the new session, run `/start`. A blank bank routes to guided setup, which picks the right seed workflow (`discover`, `from-prd` or `init-memory`) and shows its proposals before writing anything.
-- The other workflows are called the same way, by name: `/review`, `/polish` and so on.
-- To update later, or to add a group, run the same setup prompt again: unchanged files report **SAME**, and changed ones are shown as differences for the user to decide.
+- In the new session, run `/start`. A blank bank routes to `setup`, which fills it from an idea, a spec or the existing code and shows its proposals before writing anything.
+- The other workflows are called the same way, by name: `/brief`, `/update-memory` and so on.
+- To add the delivery pack later, run the same setup prompt again. To update to a newer version, delete Kitbag's folders under `.claude/skills/` first, after checking them for edits: setup never replaces a file that differs.

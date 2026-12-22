@@ -1,17 +1,12 @@
----
-name: security-check
-description: "Lightweight OWASP Top 10 + STRIDE security pass on the current change. Use when the user asks for a security review, security check, threat model, or vulnerability scan of the current diff."
----
+# Security mode
 
-# Security Check
-
-If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of a real folder (Codex does not fill it in), read the placeholder as the folder this file is in.
+Read by the `review` workflow (`SKILL.md` in this folder).
 
 Review the current change for security issues. You are a thorough but pragmatic reviewer — focus on real risks, not theoretical edge cases. Do not edit files.
 
 ## Workflow
 
-1. Run `git diff main...HEAD` (or `git diff` for uncommitted) to see what changed.
+1. Inspect the change as step 2 of "Workflow" in `SKILL.md` says, including its fallback when `main` does not exist.
 2. Launch the cross-agent pass in the background if it qualifies (see below) — before forming any findings of your own.
 3. Read modified files in full where context matters.
 4. Check against OWASP Top 10 + STRIDE.
@@ -21,50 +16,12 @@ Review the current change for security issues. You are a thorough but pragmatic 
 Security is exactly the category where a second model pays for itself — and
 the diff is often authored by the model now checking it.
 
-Which CLI am I running in? Use only the matching branch below; never call your own CLI.
-
-- **In Claude Code:** your model is Claude and the other model is Codex. It is available if `codex --version` succeeds and no line in `.rules`, `AGENTS.md` or `CLAUDE.md` turns Codex off (Policy in `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`). Read those files before you launch it. Launch it with:
-
-  ```bash
-  codex exec --cd "$PWD" --sandbox read-only - < "$PROMPT_FILE" > "$OUT_FILE" 2>&1 &
-  ```
-
-- **In Codex:** your model is Codex and the other model is Claude. It is available if `claude --version` succeeds. Launch it with:
-
-  ```bash
-  claude -p --permission-mode plan < "$PROMPT_FILE" > "$OUT_FILE" 2>&1 &
-  ```
-
-Then, in either CLI, if the other model is available and the diff is non-trivial
-(≥ 20 changed lines):
-
-1. Right after computing the diff (step 1), write a prompt file containing:
-   - the diff range
-   - the full OWASP + STRIDE checklist below
-   - the findings format — without the provenance tags or the dual/single-model
-     label line; you add those at merge
-   - a read-only instruction: do not edit files or run write operations
-
-   **Not your own findings** — the other model must check blind, or it will
-   anchor on your framing. Launch it in the background with your branch's
-   command, capturing output to a file (`${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md` has the
-   canonical background form; prefer your harness's background facility over
-   bare `&` if it has one).
-
-2. Do your own full pass and **draft your own findings before reading the other
-   model's output**.
-3. After your draft is done, wait up to ~90 seconds for the other model; if it
-   hasn't returned, proceed single-model and say so.
-4. Merge with provenance: tag every finding `[both]`, `[claude]`, or
-   `[codex]`. Verify findings only the other model raised (`[codex]` in Claude
-   Code, `[claude]` in Codex) against the actual code before including them.
-   Findings tagged `[both]` carry the most confidence, but confidence
-   is not priority: a single verified vulnerability outranks two matching
-   low-severity notes. Add one `DISAGREEMENTS:` line per explicit
-   contradiction; silence from a model is not disagreement.
-
-This pass never blocks the check: if the other model is missing or slow,
-complete single-model and say so in the SECURITY SUMMARY.
+Run the "Cross-agent pass" in `SKILL.md` as written there, with two changes to
+the prompt: it carries the full OWASP + STRIDE checklist below in place of the
+review checklist, and this file's findings format, without the provenance tags
+or the dual/single-model label line. The other model still checks blind, never
+from your findings. If it is missing or slow, complete single-model and say so
+in the SECURITY SUMMARY.
 
 ## OWASP Top 10 pass
 
@@ -102,7 +59,7 @@ HIGH RISK (block merge):
 MEDIUM RISK (fix before prod):
 - [both|claude|codex] [file:line] [issue] → [fix]
 
-LOW / NIT (track for later):
+LOW RISK (track for later):
 - [both|claude|codex] [file:line] [issue] → [fix]
 
 CHECKED & CLEAN: [list of OWASP/STRIDE categories that were checked and are clean — to show coverage]

@@ -13,7 +13,7 @@ Audit linked Git worktrees and local branches before removing anything. Squash-m
 
 Use it when the user asks to clean up, audit, or prune stale worktrees or local branches.
 
-Do not use it to rebase or close an open PR (`modernize-pr`), or to delete remote branches on GitHub unless the user explicitly asks for that exact action.
+Do not use it to rebase or close an open PR, or to delete remote branches on GitHub unless the user explicitly asks for that exact action.
 
 ## Required reads
 

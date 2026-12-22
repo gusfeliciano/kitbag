@@ -1,15 +1,10 @@
----
-name: init-memory
-description: "Initialize memory-bank files by analyzing an existing codebase. Use when the memory bank has been added to a repo with code already present and the memory-bank files are blank, template-only, or partly filled."
----
+# Fill the bank from the code
 
-# Init Memory
-
-Use this when Kitbag has just been added to an existing project and the memory bank is still uninitialized: the files are empty or template-only. You'll read the codebase and propose what each file should contain — the user reviews and edits before anything gets written.
+Read by the `setup` workflow (`SKILL.md` in this folder), which has already shown the plan and has its approval. Use it when Kitbag has just been added to an existing project and the memory bank is still uninitialized: the files are empty or template-only. You'll read the codebase and propose what each file should contain — the user reviews and edits before anything gets written.
 
 **Existing bank content:** check each core file in the memory bank. If every one has real content beyond the template placeholders, the bank is initialized: do not re-seed it; point to `start` to resume or `update-memory` to correct it. If only some do (a partial bank, such as a `projectbrief.md` the user wrote), keep those files exactly as they are, read them first as given, and propose only the files that are missing, empty, or template-only; where the code disagrees with an existing file, say so instead of rewriting it.
 
-**Setup context:** if setup already ran in this session (start's setup mode), treat its answers as given (stage, spec path, users) and ask only about what is still missing. The proposal and approval steps below are unchanged.
+**Setup context:** treat the answers setup already has as given (stage, spec path, users) and ask only about what is still missing. The proposal and approval steps below are unchanged.
 
 ## Workflow
 

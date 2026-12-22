@@ -1,9 +1,6 @@
----
-name: preflight
-description: "Run a pre-merge readiness checklist. Use when the user asks whether a branch/change is ready to merge, ship, release, or needs final checks."
----
+# Ready mode
 
-# Preflight
+Read by the `review` workflow (`SKILL.md` in this folder).
 
 You're being asked whether the current branch or change is ready to merge. Run through the checklist and produce a clear ship/don't-ship recommendation.
 
@@ -23,7 +20,7 @@ You're being asked whether the current branch or change is ready to merge. Run t
 ## Output
 
 ```text
-PREFLIGHT: [READY / NOT READY / READY WITH CAVEATS]
+READY CHECK: [READY / NOT READY / READY WITH CAVEATS]
 
 CHECKLIST:
 [✓ or ✗] 1. Tests pass — [detail]
@@ -46,7 +43,7 @@ CAVEATS (should fix but not blocking):
 RECOMMENDATION: [one sentence]
 ```
 
-**Behavior proven** means evidence you observed this session, and how you got it: command output, a reproduction that failed before the change and passes after, the app run and the change looked at, or a screenshot. Mocked or unit tests alone don't prove user-facing behavior. If a changed feature has a verification map at `memory-bank/verification/<feature>.md` (written by the `verify-map` workflow), follow its Recipe and report the date of its newest record, or that it has none — an older record doesn't prove this change. Read the map only when it exists, and never write it.
+**Behavior proven** means evidence you observed this session, and how you got it: command output, a reproduction that failed before the change and passes after, the app run and the change looked at, or a screenshot. Mocked or unit tests alone don't prove user-facing behavior.
 
 **Verdict:** any blocker means NOT READY — failing tests stay NOT READY however well the rest is proven. Otherwise, never report READY while a behavior change is unproven: say READY WITH CAVEATS and list each unproven change under CAVEATS.
 

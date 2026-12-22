@@ -1,19 +1,12 @@
----
-name: discover
-description: "Shape a brand-new project from a rough idea and seed memory-bank files. Use when there is no code yet, the memory bank is blank, template-only, or partly filled, or the user asks to discover, define, clarify, or scope a new project."
----
+# Fill the bank from an idea
 
-# Discover
+Read by the `setup` workflow (`SKILL.md` in this folder), which has already shown the plan and has its approval. Use it at the start of a brand-new project, when the user has an idea but hasn't yet articulated it as a brief. You'll guide them through structured discovery, then propose memory bank contents based on the dialogue.
 
-Use this at the start of a brand-new project, when the user has an idea but hasn't yet articulated it as a brief. You'll guide them through structured discovery, then propose memory bank contents based on the dialogue.
+**Setup context:** treat the answers setup already has as given — skip the open prompt when the idea is already described and mark those items clear in Phase 2 — and ask only about what is still missing. The proposal and approval steps below are unchanged.
 
-This is the inverse of `init-memory`. That workflow analyzes existing code. This one helps shape a project that doesn't exist yet.
+**Existing bank content:** check each core file in the memory bank. If every one has real content beyond the template placeholders, there is nothing to fill — point the user toward `start` instead. If only some do (a partial bank, such as a `projectbrief.md` the user wrote), keep those files exactly as they are and treat them as the user's answers: skip the open prompt when they already describe the idea, mark what they cover as clear in Phase 2, and propose only the files that are missing, empty, or template-only.
 
-**Setup context:** if setup already ran in this session (start's setup mode), treat its answers as given — skip the open prompt when the idea is already described and mark those items clear in Phase 2 — and ask only about what is still missing. The proposal and approval steps below are unchanged.
-
-**Existing bank content:** check each core file in the memory bank. If every one has real content beyond the template placeholders, this is the wrong workflow — point the user toward `start` instead. If only some do (a partial bank, such as a `projectbrief.md` the user wrote), keep those files exactly as they are and treat them as the user's answers: skip the open prompt when they already describe the idea, mark what they cover as clear in Phase 2, and propose only the files that are missing, empty, or template-only.
-
-**Stage:** if there is meaningful product code — not counting Kitbag's own files (the workflows under `.claude/skills/` and the blank bank files) — recommend `init-memory` instead (it can read a spec too); if there is a PRD or spec but no code, recommend `from-prd`. Otherwise, proceed.
+**Stage:** if there is meaningful product code — not counting Kitbag's own files (the workflows under `.claude/skills/` and the blank bank files) — switch to `from-code.md` in this folder (it can read a spec too); if there is a PRD or spec but no code, switch to `from-spec.md`. Say which and why. Otherwise, proceed.
 
 ## Phase 1 — Open prompt
 
