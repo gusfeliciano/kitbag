@@ -154,8 +154,8 @@ cold-start agent can resume from without redoing work:
 
 ## Retention
 
-Bank files are read every session, so their size is the framework's context
-budget. Retention keeps the two volatile files bounded without losing history.
+`start` reads the bank files in full, and most other sessions read
+`activeContext.md` and `.rules`, so their size is the framework's context budget. Retention keeps the two volatile files bounded without losing history.
 
 **Soft targets, per memory bank:**
 

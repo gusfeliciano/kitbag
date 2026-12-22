@@ -16,7 +16,7 @@ It is written for Claude Code, where Codex is the other model. If you are runnin
 ## Preconditions
 
 - `codex` should be installed and authenticated, and no line in `.rules`, `AGENTS.md` or `CLAUDE.md` may turn Codex off (Policy in `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`). Read those files before you call it. If either fails, don't block — use the Fallback at the end.
-- The user must approve any shell execution required by their environment.
+- A request for a Codex review is the go-ahead for the read-only `codex exec` call below. It sends the prompt, and any files Codex reads, to the model provider Codex is set up with (OpenAI by default). Ask before running anything that changes files in the project or sends data anywhere else. That includes asking Claude instead when you are running inside Codex: get the user's OK first, because the prompt goes to a different provider.
 - Do not pass secrets, credentials, private production data, or sensitive customer data into the prompt.
 - Follow `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`.
 
