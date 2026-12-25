@@ -27,7 +27,7 @@ If any folder on the way to a target path is a symbolic link, or any target path
 
 | Delivery pack | Needs |
 |---|---|
-| `breakdown`, `ask-codex`, `review`, `file-pr`, `babysit-pr`, `cleanup-worktrees`, `full-stop`, `full-send` | The GitHub command-line tool `gh` for the pull-request workflows; `babysit-pr` also needs `python3`. `ask-codex` needs the Codex command-line tool. For the others Codex is optional: without it, a fresh Claude session reviews the change and `full-send` does not merge |
+| `breakdown`, `ask-codex`, `review`, `file-pr`, `babysit-pr`, `cleanup-worktrees`, `full-stop`, `full-send` | The GitHub command-line tool `gh` for the pull-request workflows; `babysit-pr` also needs `python3`. `ask-codex` and the loop in `review` need the Codex command-line tool. `full-stop` and `full-send` use it when it is there: without it, a fresh Claude session reviews the change and `full-send` does not merge |
 
 The pack is copied whole or not at all, because its workflows call each other.
 
@@ -70,7 +70,9 @@ Version 0.13 merged or removed these. List any that is under `.claude/skills/` a
 | Retired folder | Now |
 |---|---|
 | `discover`, `from-prd`, `init-memory` | `setup` |
-| `security-check`, `preflight`, `review-gate`, `codex-loop` | `review` |
+| `security-check` | `review security` |
+| `preflight` | `review ready` |
+| `review-gate`, `codex-loop` | `review loop` |
 | `pr-comment` | `_shared/pr-comment.md`, used by `file-pr` and `babysit-pr` |
 | `diagnose`, `grill`, `retro`, `modernize-pr`, `polish`, `verify-map` | nothing. The user may keep these; `modernize-pr` also needs the old `pr-comment` folder and the delivery pack |
 

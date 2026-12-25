@@ -154,7 +154,7 @@ Either way, setup does not edit your `AGENTS.md` or `.rules`. If they name an ol
 
 ## Remove it
 
-- **Plugin:** `claude plugin uninstall kitbag-delivery`, then `claude plugin uninstall kitbag`.
+- **Plugin:** `claude plugin uninstall kitbag-delivery` if you added the pack, then `claude plugin uninstall kitbag`. If you installed them for one project, run both in that project with the same `--scope project` or `--scope local`.
 - **Copied in:** delete the workflow folders setup created under `.claude/skills/`, including `_shared`.
 
 Either way, `memory-bank/`, `.rules` and `AGENTS.md` are yours and stay where they are.

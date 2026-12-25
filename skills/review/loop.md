@@ -44,7 +44,10 @@ or for a second opinion on a decision
    project names none, use "Canonical invocation" in that same file: Codex when
    you run in Claude Code, Claude when you run in Codex. Never call your own
    CLI. Check that the reviewer is installed and signed in, and that no line in
-   `.rules`, `AGENTS.md` or `CLAUDE.md` turns it off.
+   `.rules`, `AGENTS.md` or `CLAUDE.md` turns it off. If the user named a
+   reviewer you cannot call, such as a "codex loop" asked for inside Codex, say
+   which one you would use and get their OK first: the code goes to a different
+   provider.
 3. The ledger: `${CLAUDE_SKILL_DIR}/scripts/review-ledger status`.
 
 ## Allowed writes
@@ -82,7 +85,8 @@ work.
 
 To find it, run `git status --short`. Do not stash, discard, or include
 unrelated changes. Limit the review to the paths of this change if they
-separate cleanly. Then find the base after `git fetch origin`:
+separate cleanly. A plan has no base: its text is the change. For code, find the
+base after `git fetch origin`:
 
 - For a PR: `gh pr view <n> --json baseRefName,headRefOid`. Check out the
   branch only if the working tree is clean. Confirm `HEAD` is the PR head, or
@@ -263,7 +267,7 @@ Stop and report, without starting a round, when:
   case, and say so;
 - the reviewer fails twice in a row. Run `void`, and report the error;
 - the change does not separate cleanly from unrelated edits in the working
-  tree, or no base can be found.
+  tree, or it is code and no base can be found.
 
 Stop and ask when the review ends as "needs the user", or when a finding needs a
 product, scope or architecture decision.

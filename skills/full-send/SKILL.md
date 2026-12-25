@@ -57,8 +57,8 @@ Do not use it when the user wants the PR left for them to merge: that is
 ## Allowed writes
 
 Only what the grant above lists, plus what `file-pr` and `babysit-pr` allow
-for this task's one pull request. Never commit on or push to the default
-branch. Everything else needs the user's answer first: see "Asking the
+for this task's one pull request. You may also turn off auto-merge on it. Never
+commit on or push to the default branch. Everything else needs the user's answer first: see "Asking the
 user".
 
 ## Testing permission
@@ -108,9 +108,12 @@ one appears.
    repository's commit rules, and leave unrelated changes alone. Rebase onto
    the latest base branch: the open PR's base if there is one, otherwise the
    default branch. If a PR for this branch is already open
-   (`gh pr list --head <branch> --state open`), use it and its base, skip
-   filing, and push this task's branch to it yourself
-   (`--force-with-lease` only after a rebase). Otherwise file one with
+   (`gh pr list --head <branch> --state open`), use it and its base, and skip
+   filing. Before you push to it, turn off auto-merge if it is on
+   (`gh pr merge <pr> --disable-auto`) and take it out of any merge queue, so
+   that GitHub merges nothing before step 6. If you cannot, ask the user. Then
+   push this task's branch to it yourself (`--force-with-lease` only after a
+   rebase). Otherwise file one with
    `file-pr` (`${CLAUDE_SKILL_DIR}/../file-pr/SKILL.md`), which stops on
    uncommitted changes. The description gets one short line that says how
    you proved the change. Either way, before babysitting, confirm the PR's
@@ -122,15 +125,16 @@ one appears.
    After a rebase with meaningful conflict fixes, or any fix that changes
    behavior, prove the result again. It belongs to the same review budget, so
    leave the ledger open. If a round is left, spend it on what changed since
-   the last one, with the same reviewer: `review-ledger start --after-pass`.
+   the last one, with the same reviewer:
+   `${CLAUDE_SKILL_DIR}/../review/scripts/review-ledger start --after-pass`.
    If none is left, or behavior changes again after it, no reviewer has seen
    the final diff: finish as `full-stop`
    (`${CLAUDE_SKILL_DIR}/../full-stop/SKILL.md`), and never merge.
 6. **Merge** when the merge gate passes, never after a same-model review
    (step 3), pinned to the commit you checked:
    `gh pr merge <pr> --match-head-commit <sha>` with the method the
-   repository uses. Then put the ledger away: `review-ledger --change <branch>
-   close`.
+   repository uses. Then put the ledger away:
+   `${CLAUDE_SKILL_DIR}/../review/scripts/review-ledger --change <branch> close`.
 7. **Report** in your final message. See "Output contract". If this session ran
    inside a linked Git worktree (not the primary checkout), list its path and
    branch under `FOLLOW-UPS` as ready to remove via `/cleanup-worktrees` (never
