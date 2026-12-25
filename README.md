@@ -67,6 +67,18 @@ The agent follows [SETUP.md](SETUP.md): it asks whether you want the optional de
 
 To add the delivery pack later, paste the same prompt again. To update to a newer version, delete Kitbag's folders under `.claude/skills/` first, `_shared` included, after checking that you have not edited them: setup never replaces a file that differs.
 
+### From copied files to the plugin
+
+Install the plugin first, on every computer where you use the project. Then open the project and run:
+
+```text
+/kitbag:setup move
+```
+
+It compares each copied workflow with every version that was ever published and removes the ones nobody edited. For anything you edited, it shows you the edit and what it recommends. Workflows you wrote yourself stay. It also puts the new workflow names into `AGENTS.md` or `CLAUDE.md`, with the line that installs the plugin on another computer. You see one plan first, and nothing happens before your yes. Every removed file is copied into the project's Git folder, and the report gives you the command that puts it all back. Your memory bank and `.rules` are not touched, and nothing is committed.
+
+Keep the copies if you use the project with Claude Code in the cloud, or with another tool that reads `.claude/skills/`: neither sees a plugin installed on your computer.
+
 ## What you need
 
 - [Claude Code](https://claude.com/claude-code).
@@ -92,7 +104,7 @@ The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who c
 | `start` | Reads the bank, shows a status dashboard with what is waiting on you first, and asks where to pick up. `start quick` gives the short version. A blank bank routes to `setup`. |
 | `brief` | Says in plain words where a running session stands: done, not done, not checked, and what is waiting on you. `brief short` is three lines. |
 | `update-memory` | Proposes updates to the bank from the session's work. Shows the diffs and waits before writing. |
-| `setup` | Creates a blank bank, then fills it from a rough idea, an existing PRD or spec, or the code you already have. Shows its proposals first. |
+| `setup` | Creates a blank bank, then fills it from a rough idea, an existing PRD or spec, or the code you already have. Shows its proposals first. `setup move` switches a project from copied files to the plugin. |
 
 **The delivery pack** (optional):
 
@@ -109,7 +121,7 @@ The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who c
 
 ## Already have a memory bank?
 
-Kitbag works with the bank you have. Setup never replaces, merges or edits an existing `memory-bank/` file, `.rules`, `AGENTS.md` or `CLAUDE.md`: it reports them and leaves them as they are. `start` reads the seven files by name, so a bank with the same file names works as it is, and any file it cannot find is reported as missing, not invented.
+Kitbag works with the bank you have. Setup never replaces, merges or edits an existing `memory-bank/` file, `.rules`, `AGENTS.md` or `CLAUDE.md`: it reports them and leaves them as they are. The one exception is `setup move`, which puts new workflow names into `AGENTS.md` or `CLAUDE.md` after you have seen the diff. `start` reads the seven files by name, so a bank with the same file names works as it is, and any file it cannot find is reported as missing, not invented.
 
 If the project already has a command or workflow with the same name as one of Kitbag's, such as its own `start`, setup stops and names the file. Nothing is deleted or disabled for you. Rename or remove yours, or keep it and use the plugin, whose commands carry a `/kitbag:` or `/kitbag-delivery:` prefix and so cannot clash.
 
@@ -148,9 +160,9 @@ claude plugin install kitbag-delivery@kitbag
 
 If you installed `kitbag` for one project instead of for yourself, run the last two commands in that project and add the same `--scope project` or `--scope local` to both.
 
-**Copied in:** nothing changes until you act. Check that you have not edited Kitbag's folders under `.claude/skills/`, delete them, `_shared` included, and paste the setup prompt again. If you keep `modernize-pr`, keep `pr-comment` too and choose the delivery pack.
+**Copied in:** nothing changes until you act. To switch to the plugin, see [From copied files to the plugin](#from-copied-files-to-the-plugin). To stay with copies, check that you have not edited Kitbag's folders under `.claude/skills/`, delete them, `_shared` included, and paste the setup prompt again. If you keep `modernize-pr`, keep `pr-comment` too and choose the delivery pack.
 
-Either way, setup does not edit your `AGENTS.md` or `.rules`. If they name an old workflow, change it to the new name.
+Setup never edits `.rules`, and only `setup move` edits `AGENTS.md`. If either names an old workflow, change it to the new name.
 
 ## Remove it
 

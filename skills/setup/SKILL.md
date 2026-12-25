@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Set up a Kitbag memory bank in a project: plan it, create the blank files, then fill them from a rough idea, a PRD or spec, or the existing code. Use when the memory bank is missing, blank, template-only or partly filled, or when the user asks to create, seed or initialize the memory bank, or to define a new project from an idea or a PRD."
+description: "Set up a Kitbag memory bank in a project: plan it, create the blank files, then fill them from a rough idea, a PRD or spec, or the existing code. Use when the memory bank is missing, blank, template-only or partly filled, or when the user asks to create, seed or initialize the memory bank, or to define a new project from an idea or a PRD. `setup move` switches a project from copied workflow files to the installed plugin."
 ---
 
 # Setup
@@ -10,6 +10,8 @@ If a path in this file still shows the `CLAUDE_SKILL_DIR` placeholder instead of
 Give this project a memory bank with real content in it. Look first, show a plan, create only the blank files that are missing, then fill them from the best source there is.
 
 Arguments the user gave with the call (Claude Code substitutes them here: [$ARGUMENTS]; in Codex they are in the user's message after the skill name). A path names the PRD or spec to use. `idea`, `spec` or `code` names the source to fill the bank from. Either is an answer the user has already given; the plan and its approval still come first.
+
+**`move`**, or a request to switch this project from copied workflow files to the plugin: read `${CLAUDE_SKILL_DIR}/move.md` and follow it instead. Nothing below applies to it.
 
 Stay read-only until the user approves. An initialized bank is kept exactly as it is.
 

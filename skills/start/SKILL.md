@@ -35,6 +35,7 @@ Do these in order, before anything else:
 3. Look for optional docs under `memory-bank/` that clearly match the user's task or active context, and read only the relevant ones. Never read `memory-bank/archive/` at startup.
 4. Run `git log --oneline -10` to see recent activity.
 5. Run `git status` to see uncommitted changes.
+6. Only if this workflow runs from the plugin, that is, the folder this file is in is outside the project: check for `.claude/skills/_shared/workflow-contract.md`, and for `.claude/commands/init-memory.md` together with `.claude/commands/from-prd.md`. Either means older copies of these workflows are still in the project.
 
 **Find the bank first.** Before reading, check that `memory-bank/` is in the current folder. If it is not, look in two places before treating this as a new project:
 
@@ -88,6 +89,7 @@ CONTEXT AUDIT:
 - Uninitialized: [missing, empty, or template-only files]
 - Recent commits not reflected in memory: [yes/no/unknown]
 - Working tree: [clean / dirty summary]
+- Old copies: [only if step 6 found them: "still in .claude/; /kitbag:setup move switches this project to the plugin"]
 ```
 
 #### Waiting on You

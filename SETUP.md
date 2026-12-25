@@ -4,6 +4,8 @@ These steps copy Kitbag's files into one project. They are written for an agent 
 
 Codex is not covered yet: the copied workflows are tested in Claude Code only.
 
+To switch a project that already has copies over to the plugin, do not use this file. Install the plugin and run `/kitbag:setup move` in the project. It has its own plan and its own yes, and it is the only part of setup that edits an existing `AGENTS.md` or changes the text of a `CLAUDE.md`.
+
 ## Step 1. Look first, change nothing
 
 In the target, check:
@@ -63,7 +65,7 @@ Rules that have no exceptions:
 - The workflows depend on `.claude/skills/_shared/`. If that folder exists and differs, it is **KEEP**, and then no workflow folder is created either: say that the existing `_shared` folder does not match this version, show what differs, and stop for the user to decide. A workflow is only ever created next to a `_shared` folder that is **CREATE** or **SAME**.
 - Also compare by purpose, not only by name: if the project has its own session opener or memory updater under another name (in `.claude/skills/`, `.claude/commands/` or `.agents/skills/`), report it in the plan. Setup deletes and disables nothing.
 
-An older Kitbag copy: if the target holds Kitbag workflows from an earlier version, the rules above block the update, because `_shared` and most workflows differ. That is expected. Say it is an older copy, create nothing, and give the user these steps: check that none of Kitbag's own folders under `.claude/skills/` holds edits they want to keep; delete those folders, `_shared` included; run setup again. The bank, `.rules` and `AGENTS.md` stay. Name the exact folders: the ones in this file's tables that are really there. Setup deletes nothing.
+An older Kitbag copy: if the target holds Kitbag workflows from an earlier version, the rules above block the update, because `_shared` and most workflows differ. That is expected. Say it is an older copy, create nothing, and give the user these steps: check that none of Kitbag's own folders under `.claude/skills/` holds edits they want to keep; delete those folders, `_shared` included; run setup again. The bank, `.rules` and `AGENTS.md` stay. Mention the other way too, `/kitbag:setup move`. Name the exact folders: the ones in this file's tables that are really there. Setup deletes nothing.
 
 Version 0.13 merged or removed these. List any that is under `.claude/skills/` and came from Kitbag as **RETIRED**, with what replaces it:
 
@@ -103,7 +105,7 @@ If every path is **SAME** or **KEEP**, say there is nothing to create and stop.
 
 ## Step 5. Create only what was approved
 
-- Copy each **CREATE** path. Create parent folders as needed. In a new `AGENTS.md`, set the first line of the `## GitHub` section to the chosen mode, as the comment under that section shows; copy everything else as it is. Keep `rotate-check.sh`, `review/scripts/review-ledger` and `babysit-pr/scripts/pr-wait` executable, and do not edit `pr-wait`.
+- Copy each **CREATE** path. Create parent folders as needed. In a new `AGENTS.md`, set the first line of the `## GitHub` section to the chosen mode, as the comment under that section shows; copy everything else as it is. Keep `rotate-check.sh`, `setup/scripts/old-copies`, `review/scripts/review-ledger` and `babysit-pr/scripts/pr-wait` executable, and do not edit `pr-wait`.
 - Touch nothing else. Do not edit `.gitignore`, Git settings, or any existing file, unless the user approved the one-line `CLAUDE.md` change or the permission rules in Step 3.
 - Do not commit or push.
 
