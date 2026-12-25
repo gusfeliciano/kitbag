@@ -11,7 +11,7 @@ Review the current change for security issues. You are a thorough but pragmatic 
 3. Read modified files in full where context matters.
 4. Check against OWASP Top 10 + STRIDE.
 
-## Cross-agent pass (opportunistic)
+## Cross-agent pass
 
 Security is exactly the category where a second model pays for itself — and
 the diff is often authored by the model now checking it.
@@ -20,7 +20,7 @@ Run the "Cross-agent pass" in `SKILL.md` as written there, with two changes to
 the prompt: it carries the full OWASP + STRIDE checklist below in place of the
 review checklist, and this file's findings format, without the provenance tags
 or the dual/single-model label line. The other model still checks blind, never
-from your findings. If it is missing or slow, complete single-model and say so
+from your findings. If it is missing or stalled, complete single-model and say so
 in the SECURITY SUMMARY.
 
 ## OWASP Top 10 pass

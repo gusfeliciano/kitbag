@@ -56,7 +56,7 @@ Review the code currently on this branch (or the uncommitted diff if there's not
    - **Performance** — obvious O(n²), N+1, or unbounded growth?
    - **Memory-bank alignment** — does the change match `projectbrief.md` goals, `systemPatterns.md` architecture, and `decisionLog.md` decisions? Classify a mismatch per the contract's "Memory accuracy": a change that breaks an accepted decision is a possible-regression finding; a stale bank fact is a memory conflict for `update-memory`, not a code defect; a proposed decision is not a requirement.
 
-## Cross-agent pass (opportunistic)
+## Cross-agent pass
 
 The diff under review is often authored by the same model now reviewing it — a
 single-model review grades its own homework.
@@ -94,14 +94,18 @@ merged with provenance:
 
 2. Do your own full review and **draft your own findings before reading the
    other model's output** — independence matters more than speed.
-3. After your draft is done, wait up to ~90 seconds for the other model. If it
-   hasn't returned, proceed single-model and say so.
+3. After your draft is done, wait for the other model to finish, then merge its
+   findings. A careful review can take minutes, so keep waiting while its output
+   file is still growing. Some CLIs print nothing until they finish, so an empty
+   file is not a failure. If it fails, or has produced no new output for about
+   10 minutes (repeated errors don't count as new), stop it, proceed single-model
+   and say so.
 4. Merge: tag every finding `[both]`, `[claude]`, or `[codex]`. Verify
    findings only the other model raised (`[codex]` in Claude Code, `[claude]`
    in Codex) against the actual code before including them — drop what you
    can't confirm and note it under QUESTIONS instead. Re-grade the other model's findings by the severity definitions below, whatever level it gave them. Then add one `DISAGREEMENTS:` line per explicit contradiction (one model says X, the other says not-X); silence from a model is not disagreement. Agreement is confidence, not priority — a single verified correctness or security finding outranks two matching style notes.
 
-This pass never blocks the review: if the other model is missing, slow, or the
+This pass never blocks the review: if the other model is missing, stalled, or the
 diff is trivial, complete single-model and label the SUMMARY accordingly.
 
 ## Output
@@ -110,7 +114,7 @@ Produce findings in this exact format:
 
 ```text
 SUMMARY: [one sentence — what this change does and your overall take]
-[dual-model review (<your model> + <other model>) | single-model review (reason: <other model> unavailable / timed out / trivial diff)]
+[dual-model review (<your model> + <other model>) | single-model review (reason: <other model> unavailable / stalled / trivial diff)]
 
 HIGH (must fix before merge):
 - [both|claude|codex] [file:line] [issue] → [suggested fix]

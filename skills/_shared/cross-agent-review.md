@@ -224,7 +224,7 @@ at merge time. Only the launch line differs by branch:
 
 If your harness has a native background-execution facility on its shell tool,
 prefer it over bare `&` — it tracks completion for you. At merge time read
-`$OUT_FILE`; if it's empty or incomplete after the timeout, proceed
+`$OUT_FILE`; if it's empty or incomplete once the workflow's wait is over, proceed
 single-model and kill the straggler (`kill "$XAGENT_PID"`). Clean up
 `$OUT_FILE` after the merge.
 
@@ -280,12 +280,13 @@ secondary-CLI touchpoint, follow these rules:
   update-memory) are offers the user can decline. Default-on is reserved for
   explicitly invoked scrutiny rituals (a code review or security check the
   user asked for) and the high-impact plan reviews recommended in `breakdown`
-  — and even then it is opportunistic: bounded timeout, skip on trivial
-  input, never wait indefinitely.
+  — and even then skip it on trivial input and never wait indefinitely.
+  `review` sets its own wait; a pass the user did not ask for keeps a bounded
+  timeout.
 - **Concentrate where self-grading is weakest.** Clean self-reviews, READY
   verdicts, empty risk sections, and the agent summarizing its own session are
   where a second model earns its cost.
-- **Never block, never pretend.** If the secondary CLI is missing, slow, or
+- **Never block, never pretend.** If the secondary CLI is missing, out of time, or
   unauthenticated, complete single-model and label the output accordingly.
 - **Patience scales with intent.** The bounded-timeout-and-kill rule above is
   for opportunistic background passes. When the user explicitly asked for the
