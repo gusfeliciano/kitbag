@@ -22,6 +22,10 @@ project's `memory-bank/` folder and the `.rules` file at the project root.
 
 A workflow points at its own files and at shared ones through `${CLAUDE_SKILL_DIR}`, which Claude Code replaces with the workflow's folder. Codex does not, so every workflow that uses it carries one line, under its title, telling the agent to read the placeholder as the folder the file is in. Keep that line when you add a path.
 
+## Workflows only the user may start
+
+`disable-model-invocation: true` in `SKILL.md` keeps Claude Code from starting a workflow by itself. Codex ignores it. A workflow that has it also needs `agents/openai.yaml` in its folder, with `allow_implicit_invocation: false` under `policy`. `tests/user-only.sh` checks that the two match.
+
 ## Defaults
 
 - Read `AGENTS.md`, the relevant memory-bank files, `.rules`, and recent git history when project intent matters.

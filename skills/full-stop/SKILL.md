@@ -14,12 +14,12 @@ merge. Never merge it.
 
 Read `${CLAUDE_SKILL_DIR}/../full-send/SKILL.md` and follow its steps, proof
 rules, review, and babysitting. An explicit "full stop" request authorizes
-that work without a separate full send request, and without the slash
-command that `full-send` itself needs. That includes full-send's testing
-permission: a "full stop" request is the permission for the test methods
-Proof needs, even when a project file says to ask first, for example before
-computer use. Use those methods directly. Full-send's merge permission does
-not apply. The overrides below take precedence.
+that work without a separate full send request, and without the user typing
+the workflow's name, which `full-send` itself needs. That includes full-send's
+testing permission: a "full stop" request is the permission for the test
+methods Proof needs, even when a project file says to ask first, for example
+before computer use. Use those methods directly. Full-send's merge permission
+does not apply. The overrides below take precedence.
 
 ## Trigger
 

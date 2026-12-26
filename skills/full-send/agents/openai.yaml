@@ -1,0 +1,5 @@
+# Codex reads this file. It is the same rule as `disable-model-invocation: true`
+# in SKILL.md, which only Claude Code follows: the user starts this workflow by
+# name, and the agent never starts it by itself.
+policy:
+  allow_implicit_invocation: false

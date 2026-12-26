@@ -183,7 +183,7 @@ The idea for `checkup` comes from [prompts that Theo Browne shared on X](https:/
 
 ## Status
 
-Early. Tested with the Claude Code command-line tool. Not yet tested in the Claude desktop app or in Codex.
+Early. Tested with the Claude Code command-line tool. The Claude desktop app loads the plugin, but little has been run there. In Codex, the plugin installs, but no workflow has been run from it yet: `start`, `review` and `update-memory` were tried there from copied files, on a small project.
 
 ## License
 
