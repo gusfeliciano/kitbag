@@ -113,7 +113,7 @@ The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who c
 | `breakdown` | Breaks a task into steps before any editing. |
 | `ask-codex` | Asks the Codex command-line tool for a second opinion. |
 | `review` | Reviews the current branch or diff in one pass. `review security` is a light security pass, `review ready` is a pre-merge checklist that asks for proof the change works, and `review loop` goes back and forth with Codex, two rounds at most, counted in a file. |
-| `checkup` | Looks over the whole project for what is worth fixing: time agents lose, useless tests and slow CI, slow or costly parts, junk code, and old pull requests and issues. Shows one short list with a measurement for each item and changes nothing until you pick. `checkup tests` does one check in depth. |
+| `checkup` | Looks over the whole project for what is worth fixing: time agents lose, useless tests and slow CI, slow or costly parts, junk code, and old pull requests and issues. Shows one short list with a measurement for each item and changes nothing until you pick. `checkup tests` does one check in depth. Its `agents` check reads the session history that Claude Code and Codex keep on your computer for that project. If the project's rules forbid that, it asks you first. |
 | `file-pr` | Opens a pull request that starts with the problem. |
 | `babysit-pr` | Watches a pull request through checks and review, and fixes real findings. |
 | `cleanup-worktrees` | Audits linked worktrees and local branches against GitHub PR merge state and cleanliness, removing only approved safe items. |

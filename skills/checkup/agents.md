@@ -7,7 +7,11 @@ keep making?
 
 ## The history
 
-Agents leave transcripts on this computer:
+Read the project's rules first. If they forbid reading agent history, follow
+"When a rule is in the way" in `SKILL.md`. Without the user's yes, do not open
+or list these folders, not even to see what is there.
+
+Otherwise, agents leave transcripts on this computer:
 
 - Claude Code: `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/`, one folder per
   project path.
@@ -19,7 +23,8 @@ find nothing and think there is no history.
 
 Read only what belongs to this project: the `cwd` in the records is the
 project folder, a folder inside it, or one of its Git worktrees. A folder
-whose name only starts the same is another project.
+whose name only starts the same is another project. To find out whose a
+session is, read no further than its first `cwd`.
 
 Neither format is documented, and both change. Look at a few records first.
 Then write a throwaway script, outside the project, that pairs each tool call
