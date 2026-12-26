@@ -113,12 +113,40 @@ The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who c
 | `breakdown` | Breaks a task into steps before any editing. |
 | `ask-codex` | Asks the Codex command-line tool for a second opinion. |
 | `review` | Reviews the current branch or diff in one pass. `review security` is a light security pass, `review ready` is a pre-merge checklist that asks for proof the change works, and `review loop` goes back and forth with Codex, two rounds at most, counted in a file. |
-| `checkup` | Looks over the whole project for what is worth fixing: time agents lose, useless tests and slow CI, slow or costly parts, junk code, and old pull requests and issues. Shows one short list with a measurement for each item and changes nothing until you pick. `checkup tests` does one check in depth. Its `agents` check reads the session history that Claude Code and Codex keep on your computer for that project. If the project's rules forbid that, it asks you first. |
+| `checkup` | Looks over the whole project and lists the few things worth fixing, with a measurement for each. Changes nothing until you pick. See [Run a checkup](#run-a-checkup). |
 | `file-pr` | Opens a pull request that starts with the problem. |
 | `babysit-pr` | Watches a pull request through checks and review, and fixes real findings. |
 | `cleanup-worktrees` | Audits linked worktrees and local branches against GitHub PR merge state and cleanliness, removing only approved safe items. |
 | `full-stop` | Finishes a change, proves it, gets it reviewed, files the pull request, watches it, and stops when it is ready for you to merge. |
 | `full-send` | Experimental. The same, and merges once everything passes. Only you can start it. |
+
+## Run a checkup
+
+Use `checkup`, from the delivery pack, when you want to know what is worth fixing in a project as a whole. To look at one change, use `review`.
+
+1. Open the project and type `/kitbag-delivery:checkup`.
+2. It takes a quick look and shows one list, best first: at most seven things worth fixing, each with what was measured, the risk and the size. Nothing has changed yet.
+3. Say which ones to fix. Each becomes its own pull request, left open for you to merge. Old pull requests and issues are closed only after you have seen the exact list. If you pick nothing, nothing happens.
+
+To look at one thing in depth, add its name, as in `/kitbag-delivery:checkup tests`:
+
+| Name | Looks for |
+|---|---|
+| `agents` | Time that Claude Code and Codex lose waiting, and mistakes they repeat |
+| `tests` | Tests that prove nothing, flaky tests, slow CI |
+| `speed` | What people wait for, and what costs money |
+| `code` | Code that could go, and bugs met on the way |
+| `backlog` | Pull requests and issues that can be closed |
+
+`/kitbag-delivery:checkup status` shows what earlier checkups found and what you decided. It starts nothing.
+
+A quick look runs no builds or tests. An in-depth check can, and it can use a large part of your usage limit, so it asks first when it needs more than 40 agents. `agents` reads the session history that Claude Code and Codex keep on your computer for that project. If the project's rules forbid that, it asks you first, and a quick look skips it.
+
+Where everything is:
+
+- **Its instructions** come with the plugin and are not in your project. Read them in [`skills/checkup/`](skills/checkup/): `SKILL.md` is the workflow, and each check has its own file. If you copied Kitbag in, they are in `.claude/skills/checkup/`.
+- **Your rules for it** go in the project's `.rules`: what is worth fixing here, what to leave alone, and what it may not read. It also follows `AGENTS.md` and `CLAUDE.md`. Your rules win over its instructions.
+- **What it found** is saved in the project's Git folder, in `.git/kitbag-checkup/`. It stays on that computer and is never committed.
 
 ## Already have a memory bank?
 
@@ -183,7 +211,7 @@ The idea for `checkup` comes from [prompts that Theo Browne shared on X](https:/
 
 ## Status
 
-Early. Tested with the Claude Code command-line tool. The Claude desktop app loads the plugin, but little has been run there. In Codex, the plugin installs, but no workflow has been run from it yet: `start`, `review` and `update-memory` were tried there from copied files, on a small project.
+Early. Tested with the Claude Code command-line tool. `checkup` is new: only its quick look has been tried there, on a small made-up project, not its in-depth checks. The Claude desktop app loads the plugin, but little has been run there. In Codex, `start` and `review` have been run from the plugin and `update-memory` from copied files, all on small projects.
 
 ## License
 
