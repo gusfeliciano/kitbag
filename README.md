@@ -113,6 +113,7 @@ The bank, `.rules` and `AGENTS.md` are committed with your code, so anyone who c
 | `breakdown` | Breaks a task into steps before any editing. |
 | `ask-codex` | Asks the Codex command-line tool for a second opinion. |
 | `review` | Reviews the current branch or diff in one pass. `review security` is a light security pass, `review ready` is a pre-merge checklist that asks for proof the change works, and `review loop` goes back and forth with Codex, two rounds at most, counted in a file. |
+| `checkup` | Looks over the whole project for what is worth fixing: time agents lose, useless tests and slow CI, slow or costly parts, junk code, and old pull requests and issues. Shows one short list with a measurement for each item and changes nothing until you pick. `checkup tests` does one check in depth. |
 | `file-pr` | Opens a pull request that starts with the problem. |
 | `babysit-pr` | Watches a pull request through checks and review, and fixes real findings. |
 | `cleanup-worktrees` | Audits linked worktrees and local branches against GitHub PR merge state and cleanliness, removing only approved safe items. |
@@ -177,6 +178,8 @@ Several workflows are adapted from other people's work, under the MIT license. E
 
 - [tstack](https://github.com/t3dotgg/tstack) by Theo Browne: `full-send`, `full-stop`, parts of `review`'s loop (from `sol-loop`), `file-pr`, `babysit-pr` (with its `pr-wait` script, unchanged), and the rules for GitHub comments.
 - [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock: the evidence and merge-danger sections of `file-pr`.
+
+The idea for `checkup` comes from [prompts that Theo Browne shared on X](https://x.com/theo/status/2136193752117252340) in December 2026. Its text is Kitbag's own.
 
 ## Status
 
