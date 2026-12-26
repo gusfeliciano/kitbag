@@ -56,7 +56,7 @@ now() {
   case "$1" in
     start|brief|update-memory|setup) echo "/kitbag:$1" ;;
     discover|from-prd|init-memory) echo "/kitbag:setup" ;;
-    breakdown|ask-codex|review|file-pr|babysit-pr|cleanup-worktrees|full-stop|full-send) echo "/kitbag-delivery:$1" ;;
+    breakdown|ask-codex|review|checkup|file-pr|babysit-pr|cleanup-worktrees|full-stop|full-send) echo "/kitbag-delivery:$1" ;;
     security-check) echo "/kitbag-delivery:review security" ;;
     preflight|ship) echo "/kitbag-delivery:review ready" ;;
     review-gate|codex-loop) echo "/kitbag-delivery:review loop" ;;
@@ -273,7 +273,7 @@ section() { # title, awk condition, third column: now | why
 
 # Lines that still name a published workflow this project no longer has, or will not.
 mentions() {
-  local all old same_word='^(start|brief|update-memory|setup|breakdown|ask-codex|review|file-pr|babysit-pr|cleanup-worktrees|full-stop|full-send)$'
+  local all old same_word='^(start|brief|update-memory|setup|breakdown|ask-codex|review|checkup|file-pr|babysit-pr|cleanup-worktrees|full-stop|full-send)$'
   awk -F'\t' '{ split($2, a, "/"); if (a[1] == "commands") sub(/\.md$/, "", a[2]); print a[2] }' "$T/index" | sort -u |
     grep -E '^[A-Za-z0-9_-]+$' > "$T/names" || true
   awk -F'\t' '$6 != "remove" { print $3 }' "$T/act" | sort -u > "$T/stay"

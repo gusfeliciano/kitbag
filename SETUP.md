@@ -29,7 +29,7 @@ If any folder on the way to a target path is a symbolic link, or any target path
 
 | Delivery pack | Needs |
 |---|---|
-| `breakdown`, `ask-codex`, `review`, `file-pr`, `babysit-pr`, `cleanup-worktrees`, `full-stop`, `full-send` | The GitHub command-line tool `gh` for the pull-request workflows; `babysit-pr` also needs `python3`. `ask-codex` and the loop in `review` need the Codex command-line tool. `full-stop` and `full-send` use it when it is there: without it, a fresh Claude session reviews the change and `full-send` does not merge |
+| `breakdown`, `ask-codex`, `review`, `checkup`, `file-pr`, `babysit-pr`, `cleanup-worktrees`, `full-stop`, `full-send` | The GitHub command-line tool `gh` for the pull-request workflows; `babysit-pr` also needs `python3`. `ask-codex` and the loop in `review` need the Codex command-line tool. `full-stop` and `full-send` use it when it is there: without it, a fresh Claude session reviews the change and `full-send` does not merge |
 
 The pack is copied whole or not at all, because its workflows call each other.
 
