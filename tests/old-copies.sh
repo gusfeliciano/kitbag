@@ -185,6 +185,74 @@ fresh main; w "$P/memory-bank/decisionLog.md" 'Copies stay in `.claude/skills/` 
 t 0 "memory-bank/decisionLog.md:1:" "a decision in a bank Git ignores is reported" "$S" list --project "$P"
 }
 
+# where to write: the instruction file Claude Code loads. Each answer is what Claude Code 2.1.358 itself lists under /context.
+reads() {
+local skips='Claude Code skips AGENTS.md here, because CLAUDE.md does not import it' how='claude plugin install kitbag@kitbag' cases='' n=0 line name
+export HOME="$T/reads"; mkdir -p "$HOME/.claude"; echo 'my own rules' > "$HOME/.claude/CLAUDE.md"   # above every project here, and never counts
+new()  { P="$HOME/$1"; mkdir -p "$P/docs" "$P/.claude"; git init -q "$P"; w "$P/AGENTS.md" '# Agents'; [ $# -lt 2 ] || printf '# Project\n\n%b\n' "$2" > "$P/CLAUDE.md"; cases="$cases $1"; }
+want() { local got; got="$(sed -n 's/^WRITE IN: //p' "$HOME/$1.out")"; [ "$got" = "$2" ] && ok || no "where to write, $1: ${3:-}" "wanted: $2"$'\n'"got:    $got"; }
+while IFS= read -r line; do n=$((n + 1)); new "yes$n" "$line"; done << 'END'
+@AGENTS.md
+@./AGENTS.md
+@~/yes3/AGENTS.md
+Rules are in @AGENTS.md for everyone.
+Rules are in @AGENTS.md.
+See @AGENTS.md, then go.
+- Rules: @AGENTS.md
+**@AGENTS.md**
+> @AGENTS.md
+@AGENTS.md#rules
+```sh\nls\n```\n\n@AGENTS.md
+<!-- a\nb -->\n@AGENTS.md
+END
+n=0; while IFS= read -r line; do n=$((n + 1)); new "no$n" "$line"; done << 'END'
+See `AGENTS.md`.
+Read AGENTS.md at the start of every session.
+Rules (@AGENTS.md) apply.
+mail me@AGENTS.md now
+Use `@AGENTS.md` some day.
+Use ``@AGENTS.md`` some day.
+```\n@AGENTS.md\n```
+````\n```\n@AGENTS.md\n```\n````
+~~~\n@AGENTS.md\n~~~
+<!-- @AGENTS.md -->
+<!-- a\n@AGENTS.md\n-->
+    @AGENTS.md
+@nowhere.md
+END
+new alone; new nested '@docs/more.md'; w "$P/docs/more.md" '@../AGENTS.md'
+new fourhops '@a.md'; w "$P/a.md" '@b.md'; w "$P/b.md" '@c.md'; w "$P/c.md" '@AGENTS.md'
+new fivehops '@a.md'; w "$P/a.md" '@b.md'; w "$P/b.md" '@c.md'; w "$P/c.md" '@d.md'; w "$P/d.md" '@AGENTS.md'
+new circle '@a.md'; w "$P/a.md" '@CLAUDE.md'
+new inner; w "$P/.claude/CLAUDE.md" '# Project'; new innerimport; w "$P/.claude/CLAUDE.md" '@../AGENTS.md'; new second plain; w "$P/.claude/CLAUDE.md" '@../AGENTS.md'
+new personal; w "$P/CLAUDE.local.md" 'mine'; new personalimport; w "$P/CLAUDE.local.md" '@AGENTS.md'; new onlyhere plain; w "$P/CLAUDE.local.md" '@AGENTS.md'
+new link; ln -s AGENTS.md "$P/CLAUDE.md"; new reversed; rm "$P/AGENTS.md"; w "$P/CLAUDE.md" '# Project'; ln -s CLAUDE.md "$P/AGENTS.md"
+new linked; w "$P/docs/c.md" '@../AGENTS.md'; ln -s docs/c.md "$P/CLAUDE.md"; new linkedwrong; w "$P/docs/c.md" '@AGENTS.md'; ln -s docs/c.md "$P/CLAUDE.md"
+new outside; w "$T/reads.md" 'elsewhere'; ln -s "$T/reads.md" "$P/CLAUDE.md"
+new empty; : > "$P/CLAUDE.md"; new blank; printf '\n \n' > "$P/CLAUDE.md"; new comment; w "$P/CLAUDE.md" '<!-- note -->'
+new claudeonly '# Project'; rm "$P/AGENTS.md"; new localonly; rm "$P/AGENTS.md"; w "$P/CLAUDE.local.md" 'mine'; new nothing; rm "$P/AGENTS.md"
+w "$HOME/above/CLAUDE.md" 'the folder above'; new above/project; new above/import '@AGENTS.md'
+n=0; for name in $cases; do "$S" list --project "$HOME/$name" > "$HOME/$name.out" 2>&1 & n=$((n + 1)); [ $((n % 6)) != 0 ] || wait; done; wait
+for name in $cases; do case "$name" in yes*) want "$name" AGENTS.md "$(tail -1 "$HOME/$name/CLAUDE.md")" ;; no[0-9]*) want "$name" "CLAUDE.md. $skips" "$(tail -1 "$HOME/$name/CLAUDE.md")" ;; esac; done
+for name in alone nested fourhops innerimport second personalimport link linked above/import; do want "$name" AGENTS.md "it is loaded"; done
+for name in fivehops circle onlyhere; do want "$name" "CLAUDE.md. $skips" "it is not loaded for everyone"; done
+for name in empty blank comment; do want "$name" AGENTS.md "text in an empty CLAUDE.md would start hiding AGENTS.md"; done
+want inner ".claude/CLAUDE.md. ${skips/because CLAUDE.md/because .claude/CLAUDE.md}"; want linkedwrong "docs/c.md. $skips"
+want personal "AGENTS.md, which Claude Code skips on this computer because of CLAUDE.local.md" "a personal file gets nothing"
+want outside "AGENTS.md, which Claude Code skips here because of CLAUDE.md, a link to a file outside this project"
+want above/project "AGENTS.md, which Claude Code skips here because of $HOME/above/CLAUDE.md"
+want reversed CLAUDE.md; want claudeonly CLAUDE.md; want localonly CLAUDE.local.md; want nothing '' "no instruction file, so nowhere to write"
+
+# the mistake this is for: the install line in a file Claude never sees
+fresh main; w "$P/CLAUDE.md" $'# Project\nBuild with make.\nOther agents: see `AGENTS.md`.'
+t 0 'CLAUDE.md:3:Other agents: see `AGENTS.md`.' "what CLAUDE.md says about AGENTS.md is shown" "$S" list --project "$P"
+w "$P/AGENTS.md" $'# Project\n## Kitbag workflows\n'"$how"
+t 0 "INSTALL LINE MISSING" "an install line only in a file Claude Code skips does not count" "$S" list --project "$P"
+"$S" remove --plan "$(id)" --project "$P" >/dev/null; t 0 "INSTALL LINE MISSING" "nor after the move, when the last check looks" "$S" list --project "$P"
+printf '\n## Kitbag workflows\n%s\n' "$how" >> "$P/CLAUDE.md"; w "$P/AGENTS.md" $'# Project\n## Kitbag workflows\n`start` opens.'
+lacks "INSTALL LINE" "in the file it loads it does" "$S" list --project "$P"; lacks "WRITE IN" "and nothing is left to write" "$S" list --project "$P"; lacks "AGENTS.md:2:" "nor to fix in the other file" "$S" list --project "$P"
+}
+
 # files Git does not track are backed up too
 untracked() {
 fresh main; printf '.claude/\n' > "$P/.gitignore"; git -C "$P" rm -rq --cached .claude; (cd "$P" && save untrack); before="$(snap "$P")"
@@ -227,8 +295,8 @@ fresh main; touch "$P/.claude/skills/start/.DS_Store"; "$S" remove --plan "$(id)
 }
 
 # The groups do not depend on each other, so they run side by side.
-for g in plain edits own keeps oldkit tools untracked refusals layouts; do ( "$g" > "$T/out.$g" 2>&1; echo "$pass $fail" > "$T/n.$g" ) & done; wait
-for g in plain edits own keeps oldkit tools untracked refusals layouts; do
+for g in plain edits own keeps oldkit tools reads untracked refusals layouts; do ( "$g" > "$T/out.$g" 2>&1; echo "$pass $fail" > "$T/n.$g" ) & done; wait
+for g in plain edits own keeps oldkit tools reads untracked refusals layouts; do
   grep -v '^Preparing\|^HEAD is' "$T/out.$g"; read -r p f < "$T/n.$g" || { p=0; f=1; echo "FAIL: group $g did not finish"; }; pass=$((pass + p)); fail=$((fail + f))
 done
 printf 'passed %s, failed %s\n' "$pass" "$fail"; [ "$fail" = 0 ]

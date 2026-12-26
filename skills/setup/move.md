@@ -9,7 +9,7 @@ This project has workflows copied into `.claude/`, from an earlier Kitbag or an 
 **Allowed writes**, all of them only after the yes in step 4:
 
 - Copied workflows, removed only by `${CLAUDE_SKILL_DIR}/scripts/old-copies remove`. Never delete one yourself.
-- The project's instruction files (`AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md`), and in them only three things: the lines that name what was removed, the Kitbag section in step 3, and one line for each edit you carry over in step 2. Never edit one that is a link to a file outside the project. This is the one time setup edits an existing `AGENTS.md`.
+- The project's instruction files (`AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md`), and in them only four things: the lines that name what was removed, the Kitbag section and the import line in step 3, and one line for each edit you carry over in step 2. Never edit one that is a link to a file outside the project. This is the one time setup edits an existing `AGENTS.md`.
 
 `memory-bank/`, `.rules`, `.agents/` and every workflow the user wrote stay as they are. Do not commit, push or install anything. You do not need to read the memory bank for this.
 
@@ -32,7 +32,7 @@ If it refuses, report what it says and stop. If it finds no copies, or says this
 - **`DECIDE`:** run `old-copies diff`, and read the new text it names. Where it says a file was never published, read that whole file, because `diff` does not show it. Then, for each copy, one of these is true:
   - It is the user's own work under a kit's name, not an edit of a published version. Leave it, which needs no option, and say so in the plan.
   - The new version says the same in other words, or the edit only mattered inside a workflow that nothing replaces. Nothing is lost: remove the copy with `--edited NAME`.
-  - The project still needs the edit and the new version lacks it. Carry it over as one line in the instruction file, under "Ground rules" if it has that heading, and remove the copy with `--edited NAME`. If it does not fit in a line, or the project has no instruction file, leave the copy.
+  - The project still needs the edit and the new version lacks it. Carry it over as one line in the file step 3 says to write in, under "Ground rules" if it has that heading, and remove the copy with `--edited NAME`. If it does not fit in a line, or the project has no instruction file, leave the copy.
 - **Nothing replaces them:** recommend removing these too, unless the project shows one is in use, for example files it writes. `--keep NAME` leaves one, along with the copies it needs, so say which those are.
 - **`KEEP`, not from a kit:** right for workflows the user wrote. If several look like parts of one kit, ask where they came from and add `--from owner/repo`.
 - **`ALSO NAMED HERE`:** read those lines. A decision recorded there about how this project keeps its workflows is the user's own. Quote it in the plan with its date and say that the move replaces it.
@@ -43,7 +43,14 @@ Run `list` again with the options you settled on. The plan id it prints covers e
 
 Fix the lines under `INSTRUCTION FILES TO UPDATE`, add the lines you carry over from step 2, and leave the rest of each file word for word.
 
-- **The section that lists the copied workflows:** replace it with this one. Leave out the delivery sentence and its part of the install line if the pack is not used here. Add a sentence for any copy that stays.
+**Write where Claude Code will read it.** `WRITE IN` names the file for the Kitbag section and for the lines you carry over. Claude Code skips `AGENTS.md` when there is also a `CLAUDE.md` that does not import it, so what you write there would never reach it. Two cases need more:
+
+- **`WRITE IN` names a `CLAUDE.md`, and a line shown under it tells Claude to read `AGENTS.md` at the start**, such as `Read AGENTS.md first`: the project means `AGENTS.md` to count. Write in `AGENTS.md`, and replace only that instruction with the import `@AGENTS.md`, so Claude Code loads the file every session. Keep what else the line says. In `.claude/CLAUDE.md` the import is `@../AGENTS.md`. A line that only mentions `AGENTS.md`, or sends other agents there, does not count.
+- **`WRITE IN` names a file that Claude Code skips:** what is in the way is not yours to edit. Write there all the same, and say in the plan what the user can do so that Claude Code reads it. For a `CLAUDE.local.md`: add the line `@AGENTS.md` to it. For a file above or outside the project: set **Project instructions** to `claude-md-and-agents-md` in `/config`, which loads both.
+
+Then make these changes:
+
+- **The Kitbag section:** in the file you write in, put this in place of the section that lists the copied workflows, or at the end if there is none. If that section also lists workflows that stay, keep it for those and put this one after it. Leave out the delivery sentence and its part of the install line if the pack is not used here. If the project keeps no `memory-bank/` on purpose, say which workflows it uses instead of `/kitbag:start`, `/kitbag:update-memory` and `/kitbag:setup`, and not to use those three here. If there is no `WRITE IN` line, the project has no instruction file: do not create one, and say in the report that nothing in the project tells a new computer to install the plugin.
 
   ```markdown
   ## Kitbag workflows
@@ -53,9 +60,8 @@ Fix the lines under `INSTRUCTION FILES TO UPDATE`, add the lines you carry over 
   If they are missing, ask the user to run this in a terminal and open a new session: `claude plugin marketplace add gusfeliciano/kitbag && claude plugin install kitbag@kitbag && claude plugin install kitbag-delivery@kitbag`
   ```
 
-- **When Codex has its own copies in `.agents/skills/`:** Codex still uses the old names (`$start`), so keep that section and edit it line by line. In each line, change the Claude name and keep the Codex name and the description. Where nothing replaces the Claude name, keep the line with the Codex name alone. Then add the second paragraph above, the install line, under the list.
-- **`INSTALL LINE MISSING`, and no section lists the workflows:** add the section above at the end of `AGENTS.md`, or of the instruction file there is inside the project. Another computer learns from it what to install. If the project has no instruction file, do not create one, and say in the report that nothing in the project tells a new computer to install the plugin.
-- **Anywhere else:** put the new name in place of the old one, and remove a sentence that sends an agent to a file that will be gone.
+- **When Codex has its own copies in `.agents/skills/`:** Codex still uses the old names (`$start`), so keep that section and edit it line by line. In each line, change the Claude name and keep the Codex name and the description. Where nothing replaces the Claude name, keep the line with the Codex name alone. Then add the second paragraph above, the install line, under the list. Not in an `AGENTS.md` that Claude Code skips: there, only edit the lines, because the whole section above goes in the file you write in.
+- **Anywhere else, in every instruction file:** put the new name in place of the old one, and remove a sentence that sends an agent to a file that will be gone.
 
 ## 4. Show one plan and wait
 
@@ -70,7 +76,7 @@ BACKUP: every file is copied to [folder] before it is removed
 PLAN ID: [id]
 ```
 
-Leave out a line that has nothing in it. Under it, show the instruction file change as a diff. Then say both of these in plain words:
+Leave out a line that has nothing in it. Under it, show the instruction file change as a diff. If the Kitbag section does not go in `AGENTS.md`, or Claude Code will not read it there, say why in a sentence. If you add the import, say that Claude Code will load `AGENTS.md` every session from then on. Then say both of these in plain words:
 
 - Install Kitbag on every other computer, and tell anyone else who works on this project, before this change reaches them. Without the plugin, the workflows are missing there.
 - Claude Code in the cloud does not load plugins installed on a computer. These workflows are gone there unless the plugin is added to the user's Claude account.

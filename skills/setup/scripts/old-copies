@@ -136,6 +136,64 @@ for f in AGENTS.md CLAUDE.md CLAUDE.local.md .claude/CLAUDE.md; do
 done | awk '!seen[$0]++' > "$T/instructions"
 : > "$T/index"; : > "$T/units"; : > "$T/files"; : > "$T/sources"
 
+# --- which of them Claude Code loads ---------------------------------------
+# It skips AGENTS.md when a CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md with text in it is in the
+# project or above it, unless one of them here imports AGENTS.md or is a link to it. Every case below was
+# checked against Claude Code 2.1.358. In doubt this says "skipped": that repeats a paragraph at worst,
+# while a wrong "loaded" puts the Kitbag section where Claude never sees it.
+text_of() { # file, prose or all: the file without its comments, and for prose without its code
+  # shellcheck disable=SC2016
+  awk -v prose="$2" '
+    { line = $0; out = "" }
+    prose == "prose" && !comment && match(line, /^ ? ? ?(```+|~~~+)/) {
+      run = substr(line, 1, RLENGTH); gsub(/ /, "", run); rest = substr(line, RLENGTH + 1)
+      if (fence == "") fence = run
+      else if (substr(run, 1, 1) == substr(fence, 1, 1) && length(run) >= length(fence) && rest !~ /[^ \t]/) fence = ""
+      next }
+    fence != "" { next }
+    { while (line != "") {
+        if (comment) { i = index(line, "-->"); if (i) comment = 0; line = i ? substr(line, i + 3) : "" }
+        else { i = index(line, "<!--"); if (i) comment = 1; out = out (i ? substr(line, 1, i - 1) : line); line = i ? substr(line, i + 4) : "" } }
+      if (prose == "prose") { if (out ~ /^(    |\t)/) next; gsub(/``[^`]*``/, " ", out); gsub(/`[^`]*`/, " ", out) }
+      print out }' "$1" 2>/dev/null
+}
+has_text() { [ -f "$1" ] || return 1; case "$(text_of "$1" all)" in *[![:space:]]*) return 0 ;; esac; return 1; }
+brings_agents() { # file, hops left: is it AGENTS.md, or does it import it, itself or through another file here?
+  local f p
+  f="$(leads_to "$1")"
+  [ "$f" != "$agents" ] || return 0
+  case "$f" in "$ROOT/"*) [ "$2" -gt 0 ] || return 1 ;; *) return 1 ;; esac
+  while IFS= read -r p; do
+    case "$p" in '') continue ;; /*) ;; \~/*) p="${HOME:-}/${p#\~/}" ;; *) p="$(dirname "$f")/$p" ;; esac
+    if [ -f "$p" ] && brings_agents "$p" $(($2 - 1)); then return 0; fi
+  done <<< "$(text_of "$f" prose | awk '{ n = split($0, w, /[ \t]+/)
+    for (i = 1; i <= n; i++) if (w[i] ~ /^[*_>]*@./) { p = w[i]; sub(/^[*_>]*@/, "", p); sub(/#.*/, "", p); sub(/[*_.,;:!?]+$/, "", p); print p } }')"
+  return 1
+}
+agents=-; here=; loads=; way=; WRITE=; SKIPS=    # way: what stands in the way of AGENTS.md
+if [ -f AGENTS.md ]; then agents="$(leads_to AGENTS.md)"; case "$agents" in "$ROOT/"*) here="${agents#"$ROOT/"}" ;; esac; fi
+for f in CLAUDE.md .claude/CLAUDE.md; do
+  has_text "$f" || continue
+  way="${way:-$f}"; ! brings_agents "$f" 4 || loads=yes
+  to="$(leads_to "$f")"; case "$to" in "$ROOT/"*) printf '%s\n' "${to#"$ROOT/"}" ;; esac
+done > "$T/loaded"
+# A personal file says nothing about other computers, so it only counts when there is no shared one.
+if [ -z "$way" ] && has_text CLAUDE.local.md; then way=CLAUDE.local.md; ! brings_agents CLAUDE.local.md 4 || loads=yes; fi
+own="$(cd "${HOME:-/}" 2>/dev/null && pwd -P || true)/.claude/CLAUDE.md"; d="$ROOT"    # the user's own file never counts
+while [ -z "$way" ] && [ "$d" != / ]; do
+  d="$(dirname "$d")"
+  for f in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do
+    if [ -z "$way" ] && [ "${d%/}/$f" != "$own" ] && has_text "${d%/}/$f"; then way="${d%/}/$f"; fi
+  done
+done
+if [ -n "$here" ] && { [ -z "$way" ] || [ -n "$loads" ]; }; then WRITE="$here"
+elif [ -s "$T/loaded" ]; then WRITE="$(head -1 "$T/loaded")"; [ -z "$here" ] || SKIPS=". Claude Code skips AGENTS.md here, because $way does not import it"
+elif [ -n "$here" ]; then
+  WRITE="$here"; SKIPS=", which Claude Code skips here because of $way"
+  case "$way" in CLAUDE.local.md) SKIPS=", which Claude Code skips on this computer because of $way" ;; /*) ;; *) SKIPS="$SKIPS, a link to a file outside this project" ;; esac
+elif [ "$way" = CLAUDE.local.md ] && grep -qx CLAUDE.local.md "$T/instructions"; then WRITE=CLAUDE.local.md; fi
+[ -z "$WRITE" ] || printf '%s\n' "$WRITE" >> "$T/loaded"
+
 # --- published versions: one line "blob <tab> path" for every file ever shipped ---
 n=0
 read_source() { # label, url, "required" or "optional"
@@ -293,10 +351,11 @@ mentions() {
     [ -s "$T/staying" ] || path="$path|\\.claude/$s(/?[^A-Za-z0-9_/-]|/?\$)"
   done
   path="${path#|}"
-  local list='^#+ +(Kitbag|Available) workflows' how='claude plugin install kitbag@kitbag'
+  local list='^#+ +(Kitbag|Available) workflows' how='claude plugin install kitbag@kitbag' missing=
+  [ ! -s "$T/loaded" ] || tr '\n' '\0' < "$T/loaded" | xargs -0 grep -qF "$how" -- || missing=yes
   while IFS= read -r f; do
-    # A section that lists the workflows by bare name is done once it says how to get the plugin.
-    if grep -qF "$how" "$f"; then grep -nHE "$word|$path" "$f" || true; else grep -nHE "$word|$path|$list" "$f" || true; fi
+    # A section that lists the workflows by bare name is done once Claude is told how to get the plugin.
+    if [ -z "$missing" ] || grep -qF "$how" "$f"; then grep -nHE "$word|$path" "$f" || true; else grep -nHE "$word|$path|$list" "$f" || true; fi
   done < "$T/instructions" | sed 's/^/  /' > "$T/look"
   # Only the quoted value that names a copy, never the whole line: settings can hold secrets.
   for f in .claude/settings.json .claude/settings.local.json; do
@@ -309,9 +368,11 @@ mentions() {
     git -c core.quotePath=false grep -nIE "$path" -- . "$@" || true; } | cut -c1-160 | sed 's/^/  /' > "$T/also"
   if [ -s "$T/look" ]; then printf '\nINSTRUCTION FILES TO UPDATE, these lines name what goes:\n'; cut -c1-200 "$T/look"; fi
   [ ! -f "$T/outside" ] || { printf '\nDO NOT EDIT:\n'; sed 's/^/  /' "$T/outside"; }
-  if [ -s "$T/instructions" ] && ! tr '\n' '\0' < "$T/instructions" | xargs -0 grep -qF "$how" --; then
-    printf '\nINSTALL LINE MISSING: no instruction file says how to get the plugin on another computer.\n'
+  if [ -n "$WRITE" ] && { [ -n "$missing" ] || [ "$FILES" -gt 0 ]; }; then
+    printf '\nWRITE IN: %s%s\n' "$WRITE" "$SKIPS"
+    case "$SKIPS" in .*) sort -u "$T/loaded" | tr '\n' '\0' | xargs -0 grep -nHF AGENTS.md -- | head -3 | cut -c1-200 | sed 's/^/  /' || true ;; esac
   fi
+  [ -z "$missing" ] || printf '\nINSTALL LINE MISSING: no instruction file Claude Code loads here says how to get the plugin on another computer.\n'
   if [ -s "$T/settings" ]; then printf '\nSETTINGS NAME THESE COPIES. A hook that runs one fails after the move:\n'; cat "$T/settings"; fi
   if [ -s "$T/also" ]; then
     printf '\nALSO NAMED HERE, left as they are:\n'; head -12 "$T/also"

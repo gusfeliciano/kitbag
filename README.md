@@ -75,7 +75,7 @@ Install the plugin first, on every computer where you use the project. Then open
 /kitbag:setup move
 ```
 
-It compares each copied workflow with every version that was ever published and removes the ones nobody edited. For anything you edited, it shows you the edit and what it recommends. Workflows you wrote yourself stay. It also puts the new workflow names into `AGENTS.md` or `CLAUDE.md`, with the line that installs the plugin on another computer. You see one plan first, and nothing happens before your yes. Every removed file is copied into the project's Git folder, and the report gives you the command that puts it all back. Your memory bank and `.rules` are not touched, and nothing is committed.
+It compares each copied workflow with every version that was ever published and removes the ones nobody edited. For anything you edited, it shows you the edit and what it recommends. Workflows you wrote yourself stay. It also puts the new workflow names, and the line that installs the plugin on another computer, into the file Claude Code reads in that project: `AGENTS.md`, or `CLAUDE.md` when that one is there and does not import `AGENTS.md`. You see one plan first, and nothing happens before your yes. Every removed file is copied into the project's Git folder, and the report gives you the command that puts it all back. Your memory bank and `.rules` are not touched, and nothing is committed.
 
 Keep the copies if you use the project with Claude Code in the cloud, or with another tool that reads `.claude/skills/`: neither sees a plugin installed on your computer.
 
