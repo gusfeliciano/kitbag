@@ -83,7 +83,7 @@ Keep the copies if you use the project with Claude Code in the cloud, or with an
 
 - [Claude Code](https://claude.com/claude-code).
 - For the delivery pack's pull-request workflows: the GitHub command-line tool `gh`. `babysit-pr` also needs `python3`.
-- For `ask-codex` and the loop in `review`: the Codex command-line tool. The hands-off workflows use it when it is there; without it, a fresh Claude session reviews the change and `full-send` leaves the merge to you.
+- For `ask-codex`, the loop in `review`, and `checkup` when you ask Codex to review: the Codex command-line tool. The hands-off workflows use it when it is there; without it, a fresh Claude session reviews the change and `full-send` leaves the merge to you.
 
 Everything else is plain Markdown.
 
@@ -128,7 +128,9 @@ Use `checkup`, from the delivery pack, when you want to know what is worth fixin
 2. It takes a quick look and shows one list, best first: at most seven things worth fixing, each with what was measured, the risk and the size. Nothing has changed yet.
 3. Say which ones to fix. Each becomes its own pull request, left open for you to merge. Old pull requests and issues are closed only after you have seen the exact list. If you pick nothing, nothing happens.
 
-To look at one thing in depth, add its name, as in `/kitbag-delivery:checkup tests`:
+For a full checkup, type `/kitbag-delivery:checkup all`. It runs every check below that fits the project, in depth: it reads all the code and tests, where the quick look reads a sample. It asks its questions before it starts, then works through on its own and ends with one list. If it has to stop, the same command goes on from there.
+
+To look at one thing in depth, type its name, as in `/kitbag-delivery:checkup tests`:
 
 | Name | Looks for |
 |---|---|
@@ -139,6 +141,8 @@ To look at one thing in depth, add its name, as in `/kitbag-delivery:checkup tes
 | `backlog` | Pull requests and issues that can be closed |
 
 `/kitbag-delivery:checkup status` shows what earlier checkups found and what you decided. It starts nothing.
+
+To have Codex check the findings too, say so: `/kitbag-delivery:checkup all, use Codex to review`. That works with every kind of checkup. Codex reads the code, changes nothing, and tries to prove each finding wrong before it reaches your list. This sends code to OpenAI and uses your Codex plan. When Codex is installed and the project's rules allow it, two things go to it without asking: the fixes you pick, for review, and in the in-depth `code` check any removal of more than 50 lines.
 
 A quick look runs no builds or tests. An in-depth check can, and it can use a large part of your usage limit, so it asks first when it needs more than 40 agents. `agents` reads the session history that Claude Code and Codex keep on your computer for that project. If the project's rules forbid that, it asks you first, and a quick look skips it.
 
@@ -211,7 +215,7 @@ The idea for `checkup` comes from [prompts that Theo Browne shared on X](https:/
 
 ## Status
 
-Early. Tested with the Claude Code command-line tool. `checkup` is new: only its quick look has been tried there, on a small made-up project, not its in-depth checks. The Claude desktop app loads the plugin, but little has been run there. In Codex, `start` and `review` have been run from the plugin and `update-memory` from copied files, all on small projects.
+Early. Tested with the Claude Code command-line tool. `checkup` is new: the quick look, the in-depth `tests`, `speed` and `code` checks and a review by Codex have been tried there, on small made-up projects. The in-depth `agents` and `backlog` checks have not. The Claude desktop app loads the plugin, but little has been run there. In Codex, `start` and `review` have been run from the plugin and `update-memory` from copied files, all on small projects.
 
 ## License
 

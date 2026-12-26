@@ -1,6 +1,6 @@
 ---
 name: checkup
-description: "Look over a whole project and report what is worth fixing: time agents lose, useless tests and slow CI, slow or costly parts, junk code, and old pull requests and issues. Shows one short list with a measurement for each item and changes nothing until the user picks. Use only when the user asks for a checkup by name, such as \"checkup\", \"run a checkup\" or \"checkup tests\". To review one change, use `review`."
+description: "Look over a whole project and report what is worth fixing: time agents lose, useless tests and slow CI, slow or costly parts, junk code, and old pull requests and issues. Shows one short list with a measurement for each item and changes nothing until the user picks. Use only when the user asks for a checkup by name, such as \"checkup\", \"run a checkup\", \"checkup all\" or \"checkup tests\". To review one change, use `review`."
 ---
 
 # Checkup
@@ -15,11 +15,14 @@ Arguments the user gave with the call (Claude Code substitutes them here: [$ARGU
 
 ```text
 checkup             # a quick look at every check that fits this project
+checkup all         # every check that fits, in depth
 checkup tests       # one check, in depth: agents, tests, speed, code or backlog
 checkup status      # what was found, picked and turned down so far; starts nothing
 ```
 
-Several names run in depth, one after the other.
+Several names run in depth, one after the other. For `all`, or several names,
+see "Several checks in depth". With any of them the user can add "use Codex to
+review": see "The other model".
 
 | Check | Looks for | Fits when | Follow |
 |---|---|---|---|
@@ -91,7 +94,7 @@ After the user picks: what "After the list" allows.
 A project's rules can put something off limits that a check needs, such as its
 agent history. Respect that, and make it easy for the user to allow it.
 
-- **The user asked for that check by name:** ask before it starts. Say which
+- **The user asked for that check by name, or for `all`:** ask before it starts. Say which
   rule it is and where it is written, what you would read, and what you would
   keep. For example: **"This project's rules say not to read agent history
   (`AGENTS.md`, line 11). May I read it for this checkup only? I would read
@@ -128,7 +131,7 @@ that does, and leave it to them.
 
 ## Quick look or in depth
 
-| | Quick look (`checkup`) | In depth (`checkup <name>`) |
+| | Quick look (`checkup`) | In depth (`checkup <name>` or `all`) |
 |---|---|---|
 | Reads | Numbers that already exist, and a small sample of files | Everything the check covers, in batches, nothing skipped |
 | Runs | No builds, tests or apps | Builds and tests too |
@@ -146,7 +149,8 @@ rules:
   Use fewer when the computer is already busy.
 - Work out first how many agents an in-depth check needs: one for each batch,
   and about half as many again for second looks and what follows them. More
-  than 40: say how many, offer the smaller pass, and ask. The smaller pass
+  than 40 for everything they asked for: say how many, offer the smaller pass,
+  and ask. The smaller pass
   stays under 40 and takes the files that changed most in the last 90 days,
   unless the check's file says otherwise. If nobody can answer, do the smaller
   pass.
@@ -164,10 +168,74 @@ rules:
   second look from the written claims alone, and say in the report that no
   separate agent checked them.
 
+## Several checks in depth
+
+`checkup all` runs every check that fits, in depth. The user wants the whole
+project read, so never turn it into a sample or a smaller pass on your own.
+Several names in one call work the same way.
+
+1. **Ask everything before the first check starts,** while the user is still
+   there, in one message:
+   - More than 40 agents for all checks together: give the number for each
+     check and the total. Offer the full pass first, because they asked for
+     everything, then the smaller pass. Do not argue for the smaller one.
+   - A rule in the way of a check: ask as in "When a rule is in the way".
+     After a no, leave that check out.
+   - Another checkup that may be running.
+
+   Do not ask what the call already answers, such as "the full pass". With
+   nothing to ask, say in a line which checks run and about how many agents
+   they need, and start.
+2. **Smallest check first,** so that a usage limit cuts off the biggest one and
+   not all the others. After each check, save its result, say in a line what it
+   found, and go on without waiting.
+3. **One list at the end,** for all checks together, in the usual form and
+   length. Say how many more items there are, and that `checkup status` shows
+   them.
+4. **If it has to stop,** the next `checkup all` goes on with the checks that
+   are left. It goes back to a finished one only for files that have changed
+   since. When none are left, the next `checkup all` is a new run of every
+   check, and "Saved state" says what each one may skip.
+
+## The other model
+
+When the user asks for it in the call, as in "checkup all, use Codex to
+review", the other model gives the findings one more look: Codex when you run
+in Claude Code, Claude when you run in Codex. Only when they ask, because it
+sends code to another company and uses that plan's limit too. The one exception
+is in the `code` check: a removal of more than 50 lines goes to it unasked,
+where the project allows that.
+
+1. **Before the first check,** make sure it can run: "CLI preflight" in
+   `${CLAUDE_SKILL_DIR}/../_shared/cross-agent-review.md`. If it is missing, or
+   the project's rules turn it off, say so, send it nothing, and go on without
+   it.
+2. **After a check's own second look,** give it what survived, about 20
+   findings in one run. Run it as "Canonical invocation" in that file shows,
+   read-only, with the temporary worktree as its folder. It counts as one of
+   your agents.
+   - Write each finding as a claim with its files and lines, not your
+     reasoning. Add what the check's file says can clear such a claim, and what
+     the project's rules put off limits. Ask it to try to prove each one wrong,
+     and to answer "stands", "wrong" or "cannot tell" for each, with the file
+     and line that shows it.
+   - Send only what it can check in the repository, because it has no network
+     there. What rests on agent history, CI runs, bills or GitHub stays with
+     you. No transcript text, secrets or personal data go to it.
+3. **Its answers are claims too.** Check every "wrong" in the code. If it is
+   right, drop the finding. If not, keep it and add to the item: "Codex
+   disagrees: <why>".
+4. **Say in the report what it saw.** An error, a timeout or a usage limit is
+   not a yes: those findings were not seen.
+
+This is one look, not a loop, and it covers the big removals too. The fixes
+need nothing more: after a pick, `full-stop` has the other model review each
+one.
+
 ## Output contract
 
 ```text
-CHECKUP: <project>, <quick look | in depth: <check>>, <date>, <commit>
+CHECKUP: <project>, <quick look | in depth: <the checks that ran>>, <date>, <commit>
 UNFINISHED: <what was read, what was not, and why. The same command continues from here.>
 <The answer in one or two sentences: how the project is doing, and the one thing most worth fixing. Or: nothing here is worth fixing right now.>
 
@@ -178,6 +246,7 @@ WORTH FIXING, best first
 2. BUG: <what a person would see, and when>. <confirmed | not confirmed>, <file:line>.
    Risk and size as above.
 
+OTHER MODEL, if the user asked for it: <Codex | Claude> saw <n> of <n> findings and cleared <n>. Not seen: <which, and why> | did not run: <why>
 LEFT OUT: <n> too small to matter, <n> turned down earlier
 NOT CHECKED: <each check that does not fit, and why; anything not read; numbers you could not get, and where they are>
 LOOK DEEPER: <the check most worth doing in depth, and why>
@@ -211,8 +280,8 @@ If the project is not on GitHub, say "its own branch" instead. If the list has
 pull requests or issues to close, add: "For the ones to close, I'll show you
 the exact list first."
 
-An answer that names items, or says "all", is the user's request for exactly
-those. "Go ahead" means the ones under `I RECOMMEND`: say which they are as you
+An answer that names items, or says "all" to this question, is the user's
+request for exactly those. "Go ahead" means the ones under `I RECOMMEND`: say which they are as you
 start. Praise, a question or no answer is not a pick: fix nothing, and leave
 the list saved. Items nobody picked stay open. Only a clear no turns one down.
 
@@ -265,7 +334,9 @@ echo "$(git rev-parse --path-format=absolute --git-common-dir)/kitbag-checkup"
   got, such as "15 of 30 batches". Write `finished` only when everything the
   check covers was read. A smaller pass is not finished. Then every item with
   its status: open, picked (and its pull request), turned down (why, and the
-  numbers it rested on), tried without a gain, or done.
+  numbers it rested on), tried without a gain, or done. For `checkup all`,
+  also the checks that are still to do. If the user asked for the other model,
+  also which checks it has seen.
 - `<check>/`: notes of its last in-depth run, which are the list of batches and
   each agent's answer. A new run replaces them only when the last one finished.
 - `running`: the check and its start time. Delete it when you stop, for
@@ -297,8 +368,9 @@ again every time.
 
 ## Stop conditions
 
-Stop and ask when an in-depth check needs more than 40 agents, when another
-checkup may be running, or when a rule forbids what the check they named needs.
+Stop and ask when what they asked for needs more than 40 agents, when another
+checkup may be running, or when a rule forbids what a check they asked for
+needs.
 
 Tell the user at once, before you go on, when something cannot wait: a secret
 that others can read, or data being lost or exposed right now. Say where it
